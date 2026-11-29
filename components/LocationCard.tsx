@@ -140,7 +140,7 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
         }}
       />
       {/* Photo */}
-      <div ref={photoBox} className="relative h-36 w-full overflow-hidden bg-paper">
+      <div ref={photoBox} className="relative h-36 w-full shrink-0 overflow-hidden bg-paper">
         {nearView && <Image
           src={imgSrc}
           alt={name}

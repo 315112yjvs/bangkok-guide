@@ -289,7 +289,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
                   {/* Horizontal scroll cards — 每區隨機抽 SECTION_LIMIT 筆，其餘按「看全部」進完整清單 */}
                   <DragScroll className="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1 lg:cursor-grab">
                     {items.slice(0, SECTION_LIMIT).map((loc, i) => (
-                      <Reveal key={loc.id} delay={i < 5 ? i * 70 : 0} className="shrink-0 w-44 lg:w-52 h-[250px] lg:h-[290px]">
+                      <Reveal key={loc.id} delay={i < 5 ? i * 70 : 0} className="shrink-0 w-44 lg:w-52">
                         <LocationCard
                           location={loc}
                           lang={lang}
@@ -305,7 +305,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
                     {items.length > SECTION_LIMIT && (
                       <button
                         onClick={onSeeAll}
-                        className="shrink-0 w-32 lg:w-36 h-[250px] lg:h-[290px] rounded-lg border border-line hover:border-ink/30 transition-colors flex flex-col items-center justify-center gap-2 text-muted"
+                        className="shrink-0 w-32 lg:w-36 min-h-[250px] rounded-lg border border-line hover:border-ink/30 transition-colors flex flex-col items-center justify-center gap-2 text-muted"
                       >
                         <span className="w-10 h-10 rounded-full border border-line flex items-center justify-center text-ink">
                           <Icon name="chevron-right" size={18} />
