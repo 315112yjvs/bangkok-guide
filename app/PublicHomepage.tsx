@@ -524,8 +524,8 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
         {/* Area chips（手機預設收起，桌機常駐） */}
         {areas.length > 0 && !showRoutes && (
           <div className={`bg-white border-b border-line py-2.5 relative ${areaOpen || activeArea !== 'all' ? '' : 'hidden lg:block'}`}>
-            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent z-10" />
-            <DragScroll className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3">
+            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-white to-transparent z-10 lg:hidden" />
+            <DragScroll className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 lg:flex-wrap lg:justify-center lg:gap-y-2">
               <Icon name="map-pin" size={14} className="text-gray-400 shrink-0" />
               <button
                 onClick={() => { setActiveArea('all'); setSpecialFilter('all'); setLandmark(null) }}
