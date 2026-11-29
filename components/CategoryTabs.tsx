@@ -13,7 +13,7 @@ function IconAttraction({ size = 24 }: { size?: number }) {
 }
 
 function IconRoutes({ size = 24 }: { size?: number }) {
-  return <Icon name="route" size={size} strokeWidth={1.8} />
+  return <Icon name="route" size={size} />
 }
 
 // 首頁頁籤：各分類 + 一日路線（路線不是店的分類，點了改列路線卡片）

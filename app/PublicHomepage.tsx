@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useLanguage } from '@/hooks/useLanguage'
 import { strings } from '@/lib/i18n'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { SiteFooter } from '@/components/SiteFooter'
 import { CategoryTabs, type HomeTab } from '@/components/CategoryTabs'
 import { RouteList } from '@/components/RouteList'
 import { isHiddenCategory, INSTAGRAM_URL } from '@/lib/site'
@@ -53,11 +54,15 @@ const GRID_PAGE = 30
 
 type SpecialFilter = 'all' | 'nearby' | 'saved' | 'featured'
 
+const AREA_LIMIT = 8
+
 export function PublicHomepage({ locations, diary = [] }: Props) {
   const { lang, setLang } = useLanguage()
   const [activeCategory, setActiveCategory] = useState<HomeTab>('all')
   const [activeTag, setActiveTag] = useState<LocationTag | 'all'>('all')
   const [activeArea, setActiveArea] = useState<string>('all')
+  // 區域選項依店家數排序，先列前幾個熱門區域，其他收在「更多區域」
+  const [showAllAreas, setShowAllAreas] = useState(false)
   const [specialFilter, setSpecialFilter] = useState<SpecialFilter>('all')
   const [query, setQuery] = useState('')
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null)
@@ -332,7 +337,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
           <div className="flex justify-end items-center gap-2 px-4 pt-5">
             {tripEnabled && (
               <Link href="/trip" className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-white/15 hover:bg-white/25 border border-white/30 rounded-full px-3 py-1.5 backdrop-blur-sm transition-colors">
-                <Icon name="route" size={14} strokeWidth={2} />
+                <Icon name="route" size={14} />
                 {lang === 'zh' ? '客製行程' : 'Custom trip'}
               </Link>
             )}
@@ -343,7 +348,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
               aria-label="Instagram"
               className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-white/15 hover:bg-white/25 border border-white/30 rounded-full px-3 py-1.5 backdrop-blur-sm transition-colors"
             >
-              <Icon name="instagram" size={14} strokeWidth={2} />
+              <Icon name="instagram" size={14} />
               {lang === 'zh' ? '追蹤 IG' : 'Instagram'}
             </a>
             <LanguageToggle lang={lang} setLang={setLang} />
@@ -453,7 +458,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
             >
               {locating
                 ? <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
-                : <Icon name="locate" size={13} strokeWidth={2} className="shrink-0" />
+                : <Icon name="locate" size={13} className="shrink-0" />
               }
               {lang === 'zh' ? '附近' : 'Near Me'}
             </button>
@@ -477,7 +482,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
                   : 'bg-white text-ink/70 border-line hover:border-ink/40'
               }`}
             >
-              <Icon name="heart" size={12} strokeWidth={2} fill={specialFilter === 'saved' ? 'currentColor' : 'none'} />
+              <Icon name="heart" size={12} fill={specialFilter === 'saved' ? 'currentColor' : 'none'} />
               {lang === 'zh' ? '我的收藏' : 'Saved'}
               {savedIds.size > 0 && <span className={`text-[9px] font-black ${specialFilter === 'saved' ? 'text-white/70' : 'text-muted'}`}>{savedIds.size}</span>}
             </button>
@@ -491,7 +496,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
                 }`}
               >
                 {activeArea !== 'all' ? activeArea : (lang === 'zh' ? '區域' : 'Area')}
-                <Icon name="chevron-down" size={12} strokeWidth={2} className={`transition-transform ${areaOpen || activeArea !== 'all' ? 'rotate-180' : ''}`} />
+                <Icon name="chevron-down" size={12} className={`transition-transform ${areaOpen || activeArea !== 'all' ? 'rotate-180' : ''}`} />
               </button>
             )}
             <div className="w-px bg-line mx-0.5 my-1.5" />
@@ -530,7 +535,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
               >
                 {lang === 'zh' ? '所有區域' : 'All Areas'}
               </button>
-              {areas.map((a) => (
+              {(showAllAreas ? areas : areas.filter((a, i) => i < AREA_LIMIT || a === activeArea)).map((a) => (
                 <button
                   key={a}
                   onClick={() => { setActiveArea(activeArea === a ? 'all' : a); setSpecialFilter('all'); setLandmark(null) }}
@@ -541,6 +546,15 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
                   {a}
                 </button>
               ))}
+              {areas.length > AREA_LIMIT && (
+                <button
+                  onClick={() => setShowAllAreas((v) => !v)}
+                  aria-expanded={showAllAreas}
+                  className="text-[12px] px-3 py-1.5 rounded-full whitespace-nowrap tap text-brand font-bold hover:underline underline-offset-4"
+                >
+                  {showAllAreas ? (lang === 'zh' ? '收起' : 'Less') : (lang === 'zh' ? `更多區域（${areas.length - AREA_LIMIT}）` : `More (${areas.length - AREA_LIMIT})`)}
+                </button>
+              )}
             </DragScroll>
           </div>
         )}
@@ -673,7 +687,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
                     <select
                       value={sortBy === 'distance' && !nearbyAnchor ? 'default' : sortBy}
                       onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                      className="bg-white border border-line rounded-md px-2 py-1.5 text-[13px] text-ink outline-none focus:border-ink/40"
+                      className="bg-white border border-line rounded-lg px-2 py-1.5 text-[13px] text-ink outline-none focus:border-ink/40"
                     >
                       <option value="default">{lang === 'zh' ? '預設排序' : 'Default'}</option>
                       <option value="rating">{lang === 'zh' ? '評分高到低' : 'Top rated'}</option>
@@ -713,7 +727,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
               </>
             ) : specialFilter === 'saved' ? (
               <div className="flex flex-col items-center justify-center py-20 text-gray-400 px-8">
-                <Icon name="heart" size={48} strokeWidth={1.25} className="mb-4 text-gray-300" />
+                <Icon name="heart" size={48} className="mb-4 text-gray-300" />
                 <p className="text-sm font-bold text-gray-400 mb-1">{lang === 'zh' ? '還沒有收藏任何地點' : 'No saved places yet'}</p>
                 <p className="text-xs text-gray-300 text-center">{lang === 'zh' ? '點擊卡片上的 ♡ 加入收藏清單' : 'Tap ♡ on any card to save it here'}</p>
               </div>
@@ -733,7 +747,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-                <Icon name="search" size={48} strokeWidth={1.25} className="mb-4 text-gray-300" />
+                <Icon name="search" size={48} className="mb-4 text-gray-300" />
                 <p className="text-sm">{strings[lang].emptyState as string}</p>
               </div>
             )}
@@ -741,6 +755,7 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
         )}
         </div>
 
+        <SiteFooter lang={lang} />
       </div>
     </div>
   )

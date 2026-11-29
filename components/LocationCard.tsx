@@ -200,7 +200,7 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
         <div className="flex items-center justify-between gap-1 mt-auto">
           {/* 左側資訊放不下時從尾端裁掉（順序＝重要性：評分、距離、價位、區域），不要壓到右邊的按鈕 */}
           <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden whitespace-nowrap">
-            <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-bold text-ink"><Icon name="star" size={11} strokeWidth={1.5} fill="currentColor" className="text-amber-500" /> {location.rating.toFixed(1)}{location.reviews ? <span className="font-normal text-muted"> ({location.reviews.toLocaleString('en-US')})</span> : null}</span>
+            <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-bold text-ink"><Icon name="star" size={11} fill="currentColor" className="text-amber-500" /> {location.rating.toFixed(1)}{location.reviews ? <span className="font-normal text-muted"> ({location.reviews.toLocaleString('en-US')})</span> : null}</span>
             {distanceKm !== undefined && (
               <span className="shrink-0 text-[10px] font-bold text-brand">
                 {distanceKm < 1 ? `${Math.round(distanceKm * 1000)}m` : `${distanceKm.toFixed(1)}km`}
@@ -218,7 +218,7 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
               onClick={toggleSave}
               aria-label={saved ? (lang === 'zh' ? '取消收藏' : 'Unsave') : (lang === 'zh' ? '收藏' : 'Save')}
               aria-pressed={saved}
-              className={`relative z-20 shrink-0 w-10 h-10 flex items-center justify-center rounded-md transition-colors ${saved ? 'text-red-500' : 'text-gray-400 hover:text-ink'}`}
+              className={`relative z-20 shrink-0 w-10 h-10 flex items-center justify-center rounded-lg transition-colors ${saved ? 'text-red-500' : 'text-gray-400 hover:text-ink'}`}
             >
               <span key={saved ? 'on' : 'off'} className={saved ? 'heart-pop' : ''}><Icon name="heart" size={18} fill={saved ? 'currentColor' : 'none'} /></span>
             </button>
@@ -227,7 +227,7 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${strings[lang].navigate as string} — ${name}`}
-              className="relative z-20 shrink-0 flex items-center justify-center gap-1 h-10 min-w-10 border border-line text-ink text-[10px] font-bold rounded-md px-2 whitespace-nowrap hover:border-ink/40 transition-colors"
+              className="relative z-20 shrink-0 flex items-center justify-center gap-1 h-10 min-w-10 border border-line text-ink text-[10px] font-bold rounded-lg px-2 whitespace-nowrap hover:border-ink/40 transition-colors"
             >
               <IconPin size={15} className="shrink-0" />
               {!compact && (strings[lang].navigate as string)}

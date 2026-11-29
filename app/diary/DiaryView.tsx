@@ -21,7 +21,7 @@ export function DiaryView({ entries }: { entries: DiaryEntry[] }) {
       <div className="border-b border-line px-4 pt-5 pb-6 lg:px-10 lg:pt-8 lg:pb-9">
         <div className="flex items-center justify-between mb-5">
           <Link href="/" className="flex items-center gap-1.5 text-muted hover:text-ink text-sm transition-colors">
-            <Icon name="arrow-left" size={16} strokeWidth={2} />
+            <Icon name="arrow-left" size={16} />
             {zh ? '曼谷人' : 'BKK LOCAL'}
           </Link>
           <LanguageToggle lang={lang} setLang={setLang} tone="light" />

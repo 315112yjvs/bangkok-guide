@@ -35,7 +35,7 @@ export default function IgPage() {
           rel="noopener"
           className="inline-flex items-center gap-1.5 mt-4 text-[13px] font-bold text-white bg-ink hover:bg-ink/85 rounded-full px-4 py-2 transition-colors"
         >
-          <Icon name="instagram" size={15} strokeWidth={2} /> @{INSTAGRAM_HANDLE}
+          <Icon name="instagram" size={15} /> @{INSTAGRAM_HANDLE}
         </a>
       </header>
 
@@ -61,7 +61,7 @@ export default function IgPage() {
 
       <div className="px-4 py-8 text-center">
         <Link href="/" className="inline-flex items-center gap-1 text-[13px] font-bold text-brand hover:underline underline-offset-4">
-          看網站上全部的店 <Icon name="chevron-right" size={14} strokeWidth={2} />
+          看網站上全部的店 <Icon name="chevron-right" size={14} />
         </Link>
       </div>
     </main>

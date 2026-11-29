@@ -49,7 +49,8 @@ const PATHS: Record<string, string> = {
 
 export type IconName = keyof typeof PATHS
 
-export function Icon({ name, size = 24, className, strokeWidth = 1.75, fill = 'none' }: IconProps & { name: IconName }) {
+// 全站圖示線寬統一 2（實心圖示傳 strokeWidth={0}）
+export function Icon({ name, size = 24, className, strokeWidth = 2, fill = 'none' }: IconProps & { name: IconName }) {
   const inner = PATHS[name]
   if (!inner) return null
   return (

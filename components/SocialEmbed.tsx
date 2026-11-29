@@ -13,7 +13,7 @@ export function SocialEmbed({ url }: { url: string }) {
     const id = extractTikTokId(url)
     if (!id) return null
     return (
-      <div className="relative w-full rounded-2xl overflow-hidden bg-black" style={{ paddingBottom: '177%' }}>
+      <div className="relative w-full rounded-lg overflow-hidden bg-black" style={{ paddingBottom: '177%' }}>
         <iframe
           src={`https://www.tiktok.com/embed/v2/${id}`}
           className="absolute inset-0 w-full h-full border-0"
@@ -28,7 +28,7 @@ export function SocialEmbed({ url }: { url: string }) {
     const code = extractInstagramShortcode(url)
     if (!code) return null
     return (
-      <div className="w-full rounded-2xl overflow-hidden">
+      <div className="w-full rounded-lg overflow-hidden">
         <iframe
           src={`https://www.instagram.com/p/${code}/embed/`}
           className="w-full border-0"

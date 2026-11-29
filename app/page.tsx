@@ -56,10 +56,10 @@ export default function Page() {
 
         {areas.length > 0 && (
           <nav aria-label="依區域瀏覽">
-            <h2>依區域瀏覽</h2>
+            <h2>依區域瀏覽美食咖啡廳推薦</h2>
             <ul>
               {areas.map((a) => (
-                <li key={a.slug}><Link href={`/area/${a.slug}`}>{a.area} 美食咖啡廳推薦</Link></li>
+                <li key={a.slug}><Link href={`/area/${a.slug}`}>{a.area}</Link></li>
               ))}
             </ul>
           </nav>

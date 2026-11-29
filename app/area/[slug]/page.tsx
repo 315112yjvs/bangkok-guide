@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const area = slugToArea(slug, readVisibleLocations())
   if (!area) return {}
-  const titleZh = `${area} 美食咖啡廳推薦 📍 曼谷在地精選`
+  const titleZh = `${area} 美食咖啡廳推薦｜曼谷在地精選`
   const descZh = `住在曼谷的人精選 ${area} 的咖啡廳、餐廳、酒吧與打卡景點，幫你規劃 ${area} 一日散步路線。`
   return {
     title: titleZh,

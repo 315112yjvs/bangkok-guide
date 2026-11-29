@@ -36,8 +36,8 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
 
   // 交叉連結：其他主題 + 分類
   const related = [
-    ...THEMES.filter((t) => t.slug !== slug).map((t) => ({ href: `/theme/${t.slug}`, label: `${t.emoji} ${t.h1Zh}` })),
-    ...Object.values(CATEGORY_META).slice(0, 3).map((c) => ({ href: `/category/${c.slug}`, label: `${c.emoji} ${c.h1Zh}` })),
+    ...THEMES.filter((t) => t.slug !== slug).map((t) => ({ href: `/theme/${t.slug}`, label: t.h1Zh })),
+    ...Object.values(CATEGORY_META).slice(0, 3).map((c) => ({ href: `/category/${c.slug}`, label: c.h1Zh })),
   ]
 
   return (

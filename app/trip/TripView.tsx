@@ -27,7 +27,7 @@ export function TripView() {
       rel="noopener noreferrer"
       className="flex items-center justify-center gap-2 w-full lg:w-auto lg:px-10 py-3.5 bg-brand text-white font-bold text-[15px] rounded-lg hover:bg-brand-dark tap"
     >
-      <Icon name="message-circle" size={18} strokeWidth={2} />
+      <Icon name="message-circle" size={18} />
       {zh ? '傳訊息問行程' : 'Message me'}
     </a>
   )
@@ -37,13 +37,13 @@ export function TripView() {
       <div className="border-b border-line px-4 pt-5 pb-7 lg:px-10 lg:pt-8 lg:pb-10">
         <div className="flex items-center justify-between mb-6">
           <Link href="/" className="flex items-center gap-1.5 text-muted hover:text-ink text-sm transition-colors">
-            <Icon name="arrow-left" size={16} strokeWidth={2} />
+            <Icon name="arrow-left" size={16} />
             {zh ? '曼谷人' : 'BKK LOCAL'}
           </Link>
           <LanguageToggle lang={lang} setLang={setLang} tone="light" />
         </div>
         <p className="flex items-center gap-1.5 text-[12px] font-bold text-brand tracking-[0.08em] mb-2">
-          <Icon name="route" size={15} strokeWidth={2} /> {zh ? '客製行程' : 'CUSTOM TRIP'}
+          <Icon name="route" size={15} /> {zh ? '客製行程' : 'CUSTOM TRIP'}
         </p>
         <h1 className="font-liufen text-[30px] lg:text-[40px] text-ink leading-tight mb-3">
           {zh ? '曼谷行程，幫你排好' : 'Your Bangkok trip, planned'}

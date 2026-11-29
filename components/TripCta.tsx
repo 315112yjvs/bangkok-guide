@@ -10,7 +10,7 @@ export function TripCta({ lang, compact = false }: { lang: Lang; compact?: boole
   if (compact) {
     return (
       <Link href="/trip" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-brand hover:text-brand-dark transition-colors">
-        <Icon name="route" size={16} strokeWidth={2} />
+        <Icon name="route" size={16} />
         {zh ? '客製行程' : 'Custom trip'}
       </Link>
     )
@@ -21,7 +21,7 @@ export function TripCta({ lang, compact = false }: { lang: Lang; compact?: boole
       className="mb-6 flex items-center gap-3 rounded-lg bg-brand-soft border border-brand/15 px-4 py-3.5 hover:border-brand/40 tap"
     >
       <span className="shrink-0 w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center">
-        <Icon name="route" size={19} strokeWidth={2} />
+        <Icon name="route" size={19} />
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[15px] font-bold text-ink">{zh ? '不想自己排行程？' : 'Rather not plan it yourself?'}</span>

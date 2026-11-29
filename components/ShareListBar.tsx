@@ -31,15 +31,15 @@ export function ShareListBar({ ids, lang }: { ids: string[]; lang: 'zh' | 'en' }
         href={`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`}
         target="_blank"
         rel="noopener"
-        className="shrink-0 text-[12px] font-bold text-white bg-[#06C755] hover:opacity-90 rounded-md px-3 py-2"
+        className="shrink-0 text-[12px] font-bold text-white bg-[#06C755] hover:opacity-90 rounded-lg px-3 py-2"
       >
         LINE
       </a>
       <button
         onClick={share}
-        className="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-white bg-ink hover:bg-ink/85 rounded-md px-3 py-2"
+        className="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-white bg-ink hover:bg-ink/85 rounded-lg px-3 py-2"
       >
-        <Icon name={copied ? 'check' : 'share'} size={13} strokeWidth={2} />
+        <Icon name={copied ? 'check' : 'share'} size={13} />
         {copied ? (lang === 'zh' ? '已複製' : 'Copied') : (lang === 'zh' ? '分享' : 'Share')}
       </button>
     </div>

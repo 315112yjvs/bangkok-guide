@@ -15,13 +15,13 @@ export function SaveAllButton({ ids }: { ids: string[] }) {
   }
   return done ? (
     <div className="flex items-center gap-3 p-3 rounded-lg bg-paper border border-line">
-      <Icon name="check" size={16} strokeWidth={2} className="text-brand shrink-0" />
+      <Icon name="check" size={16} className="text-brand shrink-0" />
       <p className="flex-1 text-[13px] text-ink">已加入你的收藏</p>
       <Link href="/" className="text-[12px] font-bold text-brand hover:underline underline-offset-4">回首頁看「我的收藏」 →</Link>
     </div>
   ) : (
     <button onClick={saveAll} className="w-full flex items-center justify-center gap-2 p-3 rounded-lg bg-ink text-white text-[14px] font-bold hover:bg-ink/85 transition-colors">
-      <Icon name="heart" size={15} strokeWidth={2} /> 全部加入我的收藏
+      <Icon name="heart" size={15} /> 全部加入我的收藏
     </button>
   )
 }

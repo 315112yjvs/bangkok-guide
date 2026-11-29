@@ -17,6 +17,7 @@ import type { Faq } from '@/lib/faq'
 import { useLanguage } from '@/hooks/useLanguage'
 import { SocialEmbed } from '@/components/SocialEmbed'
 import { INSTAGRAM_URL, INSTAGRAM_HANDLE } from '@/lib/site'
+import { CONTACT_URL } from '@/components/SiteFooter'
 import { buildMapsUrl, extractPlaceId } from '@/lib/maps'
 import { photoUrl, photoPosition, FALLBACK_PHOTO } from '@/lib/photo'
 import { TAG_ICON } from '@/components/icons/TagIcons'
@@ -236,7 +237,7 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
               className="absolute top-4 left-4 w-10 h-10 rounded-full bg-black/45 flex items-center justify-center text-white hover:bg-black/65 tap"
             >
               {/* 返回用帶桿的箭頭，跟切換照片的 < > 區分開 */}
-              <Icon name="arrow-left" size={19} strokeWidth={2} />
+              <Icon name="arrow-left" size={19} />
             </button>
 
             <button
@@ -245,8 +246,8 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
               className="absolute top-4 right-16 w-10 h-10 rounded-full bg-black/45 flex items-center justify-center hover:bg-black/65 tap"
             >
               {shared
-                ? <Icon name="check" size={17} strokeWidth={2} className="text-white" />
-                : <Icon name="share" size={17} strokeWidth={2} className="text-white" />
+                ? <Icon name="check" size={17} className="text-white" />
+                : <Icon name="share" size={17} className="text-white" />
               }
             </button>
 
@@ -256,7 +257,7 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
               aria-pressed={saved}
               className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/45 flex items-center justify-center hover:bg-black/65 tap"
             >
-              <Icon name="heart" size={17} strokeWidth={2} fill={saved ? 'currentColor' : 'none'} className={saved ? 'text-red-500' : 'text-white'} />
+              <Icon name="heart" size={17} fill={saved ? 'currentColor' : 'none'} className={saved ? 'text-red-500' : 'text-white'} />
             </button>
 
             {/* 只載入目前這一張；其他照片要滑到或按箭頭才會載入。
@@ -268,14 +269,14 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
                   aria-label={lang === 'zh' ? '上一張照片' : 'Previous photo'}
                   className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 flex items-center justify-center text-white hover:bg-black/60 tap"
                 >
-                  <Icon name="chevron-left" size={18} strokeWidth={2} />
+                  <Icon name="chevron-left" size={18} />
                 </button>
                 <button
                   onClick={() => setActivePhoto((i) => (i + 1) % allPhotos.length)}
                   aria-label={lang === 'zh' ? '下一張照片' : 'Next photo'}
                   className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 flex items-center justify-center text-white hover:bg-black/60 tap"
                 >
-                  <Icon name="chevron-right" size={18} strokeWidth={2} />
+                  <Icon name="chevron-right" size={18} />
                 </button>
               </>
             )}
@@ -323,7 +324,7 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
           )}
 
           <div className="flex items-center gap-3 mb-5 pb-5 border-b border-line">
-            <span className="inline-flex items-center gap-1 text-base font-bold text-ink"><Icon name="star" size={15} strokeWidth={1.5} fill="currentColor" className="text-amber-500" /> {location.rating.toFixed(1)}</span>
+            <span className="inline-flex items-center gap-1 text-base font-bold text-ink"><Icon name="star" size={15} fill="currentColor" className="text-amber-500" /> {location.rating.toFixed(1)}</span>
             {location.reviews ? (
               <span className="text-sm text-muted -ml-1.5">
                 {lang === 'zh' ? `${location.reviews.toLocaleString('en-US')} 則評論` : `${location.reviews.toLocaleString('en-US')} reviews`}
@@ -344,7 +345,7 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
             >
               <Icon name="play" size={13} fill="currentColor" strokeWidth={0} />
               {lang === 'zh' ? '看曼谷人怎麼拍這間' : 'Watch our video of this place'}
-              <Icon name="chevron-down" size={14} strokeWidth={2} className="ml-auto opacity-70" />
+              <Icon name="chevron-down" size={14} className="ml-auto opacity-70" />
             </a>
           )}
 
@@ -493,6 +494,14 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
                 : `Listed ${listedAt.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`}
             </p>
           )}
+
+          {/* 店家資訊更正入口 */}
+          <p className="text-[12px] text-muted mb-6">
+            {lang === 'zh' ? '營業時間或資訊有誤？' : 'Something out of date? '}
+            <a href={CONTACT_URL} target="_blank" rel="noopener" className="text-brand font-bold hover:underline underline-offset-4">
+              {lang === 'zh' ? 'IG 私訊告訴我們' : 'Let us know on Instagram'}
+            </a>
+          </p>
 
           {/* 桌機：導航按鈕放在內容欄裡 */}
           <a

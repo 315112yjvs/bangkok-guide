@@ -20,7 +20,7 @@ export function RouteList({ lang, locations }: { lang: Lang; locations: Location
           <Link
             key={route.slug}
             href={`/guide/${route.slug}`}
-            className="group block rounded-xl border border-line overflow-hidden bg-white hover:border-ink/30 card-press"
+            className="group block rounded-lg border border-line overflow-hidden bg-white hover:border-ink/30 card-press"
           >
             <div className={`grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'][covers.length]} gap-0.5 h-36 lg:h-44 bg-line`}>
               {covers.map((l) => (
@@ -31,7 +31,7 @@ export function RouteList({ lang, locations }: { lang: Lang; locations: Location
             </div>
             <div className="p-4">
               <p className="flex items-center gap-1.5 text-[12px] font-bold text-brand mb-1.5">
-                <Icon name="route" size={14} strokeWidth={2} />
+                <Icon name="route" size={14} />
                 {zh ? `${route.stops.length} 站` : `${route.stops.length} stops`}
                 <span className="text-line">·</span>
                 <span className="font-normal text-muted truncate">{zh ? route.duration_zh : route.duration_en}</span>
