@@ -2,7 +2,9 @@ import Anthropic from '@anthropic-ai/sdk'
 
 // 泰國新聞推播：每逢曼谷時間偶數點，抓過去兩小時的泰國新聞 RSS，
 // 由 Claude 挑出大事與生活話題寫成曼谷人 Threads 貼文，傳到站主的 Telegram。
-// 不存狀態：每次只看「上一個偶數點到這個偶數點」之間發佈的新聞，前後兩次不會重疊。
+// 每次只看「上一個偶數點到這個偶數點」之間發佈的新聞；推過的新聞記在 GitHub 的 news-state 分支，
+// 不同媒體晚一點報導同一件事時不會再推（有新進展才寫成後續）。
+// 每則附新聞圖片與「發到 Threads」按鈕；曼谷 0～6 點的推送不響鈴。
 
 const FEEDS: { name: string; url: string }[] = [
   { name: 'Thairath', url: 'https://www.thairath.co.th/rss/news' },
@@ -19,8 +21,9 @@ const FEEDS: { name: string; url: string }[] = [
 const HOUR = 3600_000
 const BKK_OFFSET = 7 * HOUR
 
-type NewsItem = { source: string; title: string; link: string; summary: string; published: number }
-type Post = { text: string; sources: string[] }
+type NewsItem = { source: string; title: string; link: string; summary: string; published: number; image?: string }
+type Post = { title: string; text: string; items: NewsItem[] }
+type SentEntry = { at: number; title: string; links: string[] }
 
 function decode(s: string): string {
   return s
@@ -42,6 +45,30 @@ function decode(s: string): string {
 function tag(xml: string, name: string): string {
   const m = xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))
   return m ? decode(m[1]) : ''
+}
+
+function findImage(raw: string): string | undefined {
+  const m =
+    raw.match(/<(?:media:content|media:thumbnail|enclosure)[^>]*url="([^"]+)"/) ??
+    raw.match(/<img[^>]+src="([^"]+)"/) ??
+    raw.match(/&lt;img[^&]+src=&quot;([^&]+)/)
+  const url = m?.[1]?.replace(/&amp;/g, '&')
+  return url && /^https?:\/\//.test(url) ? url : undefined
+}
+
+/** RSS 沒附圖的（Bangkok Post）去文章頁抓 og:image */
+async function ogImage(link: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8_000), cache: 'no-store' })
+    if (!res.ok) return undefined
+    const html = (await res.text()).slice(0, 200_000)
+    const m =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ??
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)
+    return m?.[1]?.replace(/&amp;/g, '&')
+  } catch {
+    return undefined
+  }
 }
 
 function parseDate(s: string): number {
@@ -66,6 +93,7 @@ async function fetchFeed(feed: { name: string; url: string }): Promise<NewsItem[
       link: tag(it, 'link'),
       summary: tag(it, 'description').slice(0, 300),
       published: parseDate(tag(it, 'pubDate')),
+      image: findImage(it),
     }))
   } catch (err) {
     console.error('[thai-news] feed failed', feed.name, err)
@@ -98,10 +126,11 @@ const POST_SCHEMA = {
       items: {
         type: 'object',
         properties: {
+          title: { type: 'string' },
           text: { type: 'string' },
-          sources: { type: 'array', items: { type: 'string' } },
+          ids: { type: 'array', items: { type: 'integer' } },
         },
-        required: ['text', 'sources'],
+        required: ['title', 'text', 'ids'],
         additionalProperties: false,
       },
     },
@@ -110,10 +139,13 @@ const POST_SCHEMA = {
   additionalProperties: false,
 }
 
-async function writePosts(items: NewsItem[]): Promise<Post[]> {
+async function writePosts(items: NewsItem[], sent: SentEntry[]): Promise<Post[]> {
   const list = items
-    .map((n, i) => `[${i}] ${n.source}｜${bkkTime(n.published)}\n標題：${n.title}\n摘要：${n.summary}\n連結：${n.link}`)
+    .map((n, i) => `[${i}] ${n.source}｜${bkkTime(n.published)}\n標題：${n.title}\n摘要：${n.summary}`)
     .join('\n\n')
+  const history = sent.length
+    ? sent.map((e) => `- ${bkkTime(e.at)}｜${e.title}`).join('\n')
+    : '（沒有）'
 
   const res = await client().messages.create({
     model: 'claude-opus-5-5',
@@ -125,7 +157,8 @@ async function writePosts(items: NewsItem[]): Promise<Post[]> {
 - 大事要挑：政治與政策、經濟與匯率物價、簽證與入境規定、交通、天氣災害、重大社會事件與治安、公共衛生、跟觀光客或外國人有關的新規定。
 - 生活小事也要挑，這類讀者最愛看：品牌聯名與限定商品（例如手標茶出寶可夢聯名飲料）、超商與連鎖店新品、新開幕的店和商場、美食與飲料話題、展覽市集與活動、演唱會與追星、泰劇泰星、網路爆紅話題、旅遊景點新消息、有趣或暖心的社會新聞。
 - 不挑：一般小車禍、地方小案件、純股市盤勢、企業人事異動、沒有話題性的公關稿。
-- 不同媒體報導同一件事，合併成一則，sources 放所有相關連結。
+- 不同媒體報導同一件事，合併成一則，ids 放所有相關新聞的編號。
+- 使用者訊息會附上最近兩天已經推過的新聞。同一件事沒有新進展就不要再寫；有新進展（新數字、官方回應、結果出爐）才寫，第一行開頭標「【後續】」，內容聚焦在新的部分。
 - 最多 10 則，大事排前面，生活小事排後面。真的沒有讀者會有興趣的就回傳空陣列。
 
 寫法：
@@ -134,52 +167,182 @@ async function writePosts(items: NewsItem[]): Promise<Post[]> {
 - 第一行就講清楚發生什麼事，讓人一眼看懂。接著用 2 到 3 個短段落補充細節。
 - 有影響到在泰台灣人或觀光客的，最後補一句實際影響或提醒。生活小事可以寫得輕鬆一點，有販售日期、地點、價格就寫出來。
 - 最後一行放一個主題標籤，例如 #泰國新聞。
+- title 是給系統記錄用的一句話標題（20 字內），不會發出去。
 - 語氣自然、像人在講話，可以用 0 到 2 個 emoji。
 - 只寫新聞裡有的事實，不要編造數字、引述或細節；摘要資訊不足就寫短一點。
 - 禁止使用破折號（— 或 ——），禁止「不是…而是…」句型，不要用「值得注意的是」「總而言之」這類套話。`,
-    messages: [{ role: 'user', content: `以下是過去兩小時的泰國新聞，請挑出讀者會有興趣的新聞並寫成貼文：\n\n${list}` }],
+    messages: [{
+      role: 'user',
+      content: `【最近兩天已經推過的新聞】\n${history}\n\n【過去兩小時的泰國新聞】\n${list}\n\n請挑出讀者會有興趣的新聞並寫成貼文。`,
+    }],
   })
 
   if (res.stop_reason === 'refusal') throw new Error('Claude 拒絕處理這批新聞')
   if (res.stop_reason === 'max_tokens') throw new Error('Claude 輸出被截斷')
   const text = res.content.find((b) => b.type === 'text')
   if (!text || text.type !== 'text') throw new Error('Claude 沒有回傳內容')
-  const data = JSON.parse(text.text) as { posts: Post[] }
-  return data.posts.map((p) => ({ text: p.text.replace(/\s*—{1,2}\s*/g, '，'), sources: p.sources }))
+  const data = JSON.parse(text.text) as { posts: { title: string; text: string; ids: number[] }[] }
+  return data.posts
+    .map((p) => ({
+      title: p.title,
+      text: p.text.replace(/\s*—{1,2}\s*/g, '，'),
+      items: Array.from(new Set(p.ids)).map((i) => items[i]).filter(Boolean),
+    }))
+    .filter((p) => p.items.length)
 }
 
-async function sendTelegram(text: string): Promise<void> {
+// ---------- 推過的紀錄（GitHub news-state 分支，不影響 main 也不觸發部署） ----------
+const STATE_REPO = process.env.GITHUB_REPO ?? '315112yjvs/bangkok-guide'
+const STATE_BRANCH = 'news-state'
+const STATE_FILE = 'news-state.json'
+const KEEP_MS = 48 * HOUR
+
+async function gh(path: string, init: RequestInit = {}) {
+  return fetch(`https://api.github.com/repos/${STATE_REPO}${path}`, {
+    ...init,
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  })
+}
+
+async function readState(): Promise<{ sent: SentEntry[]; sha?: string }> {
+  if (!process.env.GITHUB_TOKEN) return { sent: [] }
+  const res = await gh(`/contents/${STATE_FILE}?ref=${STATE_BRANCH}`)
+  if (res.status === 404) return { sent: [] }
+  if (!res.ok) throw new Error(`讀取推送紀錄失敗 GitHub ${res.status}`)
+  const j = (await res.json()) as { content: string; sha: string }
+  const data = JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')) as { sent?: SentEntry[] }
+  return { sent: data.sent ?? [], sha: j.sha }
+}
+
+async function writeState(sent: SentEntry[], sha?: string): Promise<void> {
+  if (!process.env.GITHUB_TOKEN) return
+  const branch = await gh(`/git/ref/heads/${STATE_BRANCH}`)
+  if (branch.status === 404) {
+    // 分支的第一個 commit 也用 admin: 開頭，建立分支時 Vercel 才不會跑一次預覽部署
+    const main = (await (await gh('/git/ref/heads/main')).json()) as { object: { sha: string } }
+    const head = (await (await gh(`/git/commits/${main.object.sha}`)).json()) as { tree: { sha: string } }
+    const init = (await (await gh('/git/commits', {
+      method: 'POST',
+      body: JSON.stringify({ message: 'admin: 建立泰國新聞推送紀錄分支', tree: head.tree.sha, parents: [main.object.sha] }),
+    })).json()) as { sha: string }
+    const made = await gh('/git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${STATE_BRANCH}`, sha: init.sha }) })
+    if (!made.ok) throw new Error(`建立 ${STATE_BRANCH} 分支失敗 GitHub ${made.status}`)
+  }
+  const res = await gh(`/contents/${STATE_FILE}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      // admin: 開頭的 commit 會被 vercel.json 的 ignoreCommand 略過，不會部署
+      message: 'admin: 泰國新聞推送紀錄',
+      branch: STATE_BRANCH,
+      content: Buffer.from(JSON.stringify({ sent }, null, 1)).toString('base64'),
+      ...(sha ? { sha } : {}),
+    }),
+  })
+  if (!res.ok) throw new Error(`寫入推送紀錄失敗 GitHub ${res.status}：${(await res.text()).slice(0, 200)}`)
+}
+
+type TgOpts = { silent: boolean; button?: { text: string; url: string } }
+
+async function tg(method: string, body: Record<string, unknown>): Promise<Response> {
   const token = process.env.TELEGRAM_BOT_TOKEN
-  const chatId = process.env.TELEGRAM_CHAT_ID
-  if (!token || !chatId) throw new Error('缺少 TELEGRAM_BOT_TOKEN 或 TELEGRAM_CHAT_ID')
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  if (!token) throw new Error('缺少 TELEGRAM_BOT_TOKEN')
+  return fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
+    body: JSON.stringify(body),
   })
+}
+
+async function sendText(text: string, o: TgOpts): Promise<void> {
+  const chat_id = process.env.TELEGRAM_CHAT_ID
+  if (!chat_id) throw new Error('缺少 TELEGRAM_CHAT_ID')
+  const base = { chat_id, text, link_preview_options: { is_disabled: true }, disable_notification: o.silent }
+  let res = await tg('sendMessage', o.button ? { ...base, reply_markup: { inline_keyboard: [[o.button]] } } : base)
+  if (!res.ok && o.button) res = await tg('sendMessage', base) // 按鈕網址太長被拒時，至少文字要送到
   if (!res.ok) throw new Error(`Telegram 傳送失敗 ${res.status}：${await res.text()}`)
+}
+
+/** 有圖就傳圖片＋說明文字；圖片傳不了（網址失效、格式不支援）就退回純文字 */
+async function sendPost(text: string, image: string | undefined, o: TgOpts): Promise<void> {
+  const chat_id = process.env.TELEGRAM_CHAT_ID
+  if (image) {
+    const fits = text.length <= 1024 // Telegram 圖片說明上限 1024 字
+    const res = await tg('sendPhoto', {
+      chat_id,
+      photo: image,
+      disable_notification: o.silent,
+      ...(fits ? { caption: text } : {}),
+      ...(fits && o.button ? { reply_markup: { inline_keyboard: [[o.button]] } } : {}),
+    })
+    if (res.ok && fits) return
+    if (!res.ok) console.error('[thai-news] sendPhoto failed', res.status, await res.text())
+  }
+  await sendText(text, o)
+}
+
+/** 「資料來源」放在最後的主題標籤上面 */
+function withSource(text: string, outlets: string): string {
+  const lines = text.trimEnd().split('\n')
+  const last = lines[lines.length - 1]
+  if (last.trim().startsWith('#')) return `${lines.slice(0, -1).join('\n').trimEnd()}\n\n資料來源：${outlets}\n${last}`
+  return `${text.trimEnd()}\n\n資料來源：${outlets}`
+}
+
+function threadsUrl(text: string): string {
+  return `https://www.threads.com/intent/post?text=${encodeURIComponent(text)}`
 }
 
 export async function runThaiNews(opts: { hours?: number; dryRun?: boolean } = {}) {
   const { from, to } = newsWindow(Date.now(), opts.hours)
-  const all = (await Promise.all(FEEDS.map(fetchFeed))).flat()
+  const [all, state] = await Promise.all([Promise.all(FEEDS.map(fetchFeed)).then((r) => r.flat()), readState()])
+  const recent = state.sent.filter((e) => e.at > to - KEEP_MS)
+  const sentLinks = new Set(recent.flatMap((e) => e.links))
   const seen = new Set<string>()
   const items = all
     .filter((n) => n.title && n.link && n.published >= from && n.published < to)
+    .filter((n) => !sentLinks.has(n.link))
     .filter((n) => !seen.has(n.link) && seen.add(n.link))
     .sort((a, b) => b.published - a.published)
     .slice(0, 120)
 
   const range = `${bkkTime(from)}～${bkkTime(to).slice(-5)}`
-  const posts = items.length ? await writePosts(items) : []
+  const posts = items.length ? await writePosts(items, recent) : []
 
-  const messages = posts.length
-    ? [
-        `🇹🇭 泰國新聞 ${range}，共 ${posts.length} 則（每則一個訊息，長按即可複製）`,
-        ...posts.map((p) => `${p.text}\n\n來源：\n${p.sources.join('\n')}`),
-      ]
-    : [`🇹🇭 泰國新聞 ${range}：這段時間沒有值得發的新聞（共掃過 ${items.length} 則）`]
+  // 每則找一張圖：先用 RSS 附的，沒有再去文章頁抓 og:image
+  const images = await Promise.all(
+    posts.map(async (p) => p.items.find((n) => n.image)?.image ?? (await ogImage(p.items[0].link))),
+  )
 
-  if (!opts.dryRun) for (const m of messages) await sendTelegram(m)
-  return { range, scanned: items.length, posts: posts.length, messages }
+  const bkkHour = new Date(to + BKK_OFFSET).getUTCHours()
+  const silent = bkkHour <= 6
+  const header = posts.length
+    ? `🇹🇭 泰國新聞 ${range}，共 ${posts.length} 則（按「發到 Threads」會開啟 Threads 並帶入文字）`
+    : `🇹🇭 泰國新聞 ${range}：這段時間沒有值得發的新聞（共掃過 ${items.length} 則）`
+  const bodies = posts.map((p) => {
+    const outlets = Array.from(new Set(p.items.map((n) => n.source))).join('、')
+    return {
+      message: `${p.text}\n\n來源：\n${p.items.map((n) => n.link).join('\n')}`,
+      threads: withSource(p.text, outlets),
+    }
+  })
+
+  if (!opts.dryRun) {
+    await sendText(header, { silent })
+    for (let i = 0; i < posts.length; i++) {
+      await sendPost(bodies[i].message, images[i], { silent, button: { text: '📝 發到 Threads', url: threadsUrl(bodies[i].threads) } })
+    }
+    if (posts.length) {
+      const now = Date.now()
+      const next = [...recent, ...posts.map((p) => ({ at: now, title: p.title, links: p.items.map((n) => n.link) }))]
+      // 訊息已經送出，紀錄寫不進去只記 log，不要讓整次推送顯示失敗
+      await writeState(next, state.sha).catch((err) => console.error('[thai-news] writeState failed', err))
+    }
+  }
+  return { range, scanned: items.length, skippedAsSent: sentLinks.size, silent, posts: posts.length, header, bodies, images }
 }
