@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 //  - /api/admin/auth：登入端點本身
 //  - /api/photo：公開詳情頁/卡片的照片代理（CDN 快取）
 const PUBLIC_API = ['/api/admin/auth', '/api/photo']
-const CRON_PATHS = ['/api/ig-sync', '/api/refresh-hours']
+const CRON_PATHS = ['/api/ig-sync', '/api/refresh-hours', '/api/thai-news']
 
 async function sha256Hex(input: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input))

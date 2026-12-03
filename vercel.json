@@ -8,6 +8,10 @@
     {
       "path": "/api/refresh-hours",
       "schedule": "0 21 * * *"
+    },
+    {
+      "path": "/api/thai-news",
+      "schedule": "0 1-23/2 * * *"
     }
   ]
 }
