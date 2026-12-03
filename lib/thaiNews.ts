@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 
 // 泰國新聞推播：每逢曼谷時間偶數點，抓過去兩小時的泰國新聞 RSS，
-// 由 Claude 挑出重大新聞寫成曼谷人 Threads 貼文，傳到站主的 Telegram。
+// 由 Claude 挑出大事與生活話題寫成曼谷人 Threads 貼文，傳到站主的 Telegram。
 // 不存狀態：每次只看「上一個偶數點到這個偶數點」之間發佈的新聞，前後兩次不會重疊。
 
 const FEEDS: { name: string; url: string }[] = [
@@ -11,6 +11,9 @@ const FEEDS: { name: string; url: string }[] = [
   { name: 'Bangkok Post', url: 'https://www.bangkokpost.com/rss/data/most-recent.xml' },
   { name: 'Khaosod English', url: 'https://www.khaosodenglish.com/feed/' },
   { name: 'The Thaiger', url: 'https://thethaiger.com/feed' },
+  { name: 'Marketing Oops', url: 'https://www.marketingoops.com/feed/' },
+  { name: 'Marketeer', url: 'https://marketeeronline.co/feed' },
+  { name: 'Brand Inside', url: 'https://brandinside.asia/feed/' },
 ]
 
 const HOUR = 3600_000
@@ -116,24 +119,25 @@ async function writePosts(items: NewsItem[]): Promise<Post[]> {
     model: 'claude-opus-5-5',
     max_tokens: 16000,
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: POST_SCHEMA } },
-    system: `你是 Threads 帳號「曼谷人」的小編。曼谷人是住在曼谷的台灣人經營的帳號，讀者是在泰國生活、常來泰國玩、或對泰國有興趣的台灣人。你的工作是從泰國新聞裡挑出重大新聞，寫成可以直接發在 Threads 的貼文。
+    system: `你是 Threads 帳號「曼谷人」的小編。曼谷人是住在曼谷的台灣人經營的帳號，讀者是在泰國生活、常來泰國玩、或對泰國有興趣的台灣人。你的工作是從泰國新聞裡挑出讀者會有興趣的新聞，寫成可以直接發在 Threads 的貼文。
 
 挑選：
-- 只挑重大新聞：政治與政策、經濟與匯率物價、簽證與入境規定、交通、天氣災害、重大社會事件與治安、公共衛生、跟觀光客或外國人有關的新規定、全國關注的話題。
-- 不挑：一般小車禍、地方小案件、娛樂八卦（除非全國都在討論）、廣告與業配、純股市盤勢。
+- 大事要挑：政治與政策、經濟與匯率物價、簽證與入境規定、交通、天氣災害、重大社會事件與治安、公共衛生、跟觀光客或外國人有關的新規定。
+- 生活小事也要挑，這類讀者最愛看：品牌聯名與限定商品（例如手標茶出寶可夢聯名飲料）、超商與連鎖店新品、新開幕的店和商場、美食與飲料話題、展覽市集與活動、演唱會與追星、泰劇泰星、網路爆紅話題、旅遊景點新消息、有趣或暖心的社會新聞。
+- 不挑：一般小車禍、地方小案件、純股市盤勢、企業人事異動、沒有話題性的公關稿。
 - 不同媒體報導同一件事，合併成一則，sources 放所有相關連結。
-- 寧缺勿濫，沒有夠重大的就回傳空陣列。最多 6 則，依重要性排序。
+- 最多 10 則，大事排前面，生活小事排後面。真的沒有讀者會有興趣的就回傳空陣列。
 
 寫法：
 - 繁體中文、台灣用語，泰國人名地名第一次出現時附英文或泰文原名。
 - 每則 120 到 350 字，Threads 上限 500 字。
 - 第一行就講清楚發生什麼事，讓人一眼看懂。接著用 2 到 3 個短段落補充細節。
-- 有影響到在泰台灣人或觀光客的，最後補一句實際影響或提醒。
+- 有影響到在泰台灣人或觀光客的，最後補一句實際影響或提醒。生活小事可以寫得輕鬆一點，有販售日期、地點、價格就寫出來。
 - 最後一行放一個主題標籤，例如 #泰國新聞。
 - 語氣自然、像人在講話，可以用 0 到 2 個 emoji。
 - 只寫新聞裡有的事實，不要編造數字、引述或細節；摘要資訊不足就寫短一點。
 - 禁止使用破折號（— 或 ——），禁止「不是…而是…」句型，不要用「值得注意的是」「總而言之」這類套話。`,
-    messages: [{ role: 'user', content: `以下是過去兩小時的泰國新聞，請挑出重大新聞並寫成貼文：\n\n${list}` }],
+    messages: [{ role: 'user', content: `以下是過去兩小時的泰國新聞，請挑出讀者會有興趣的新聞並寫成貼文：\n\n${list}` }],
   })
 
   if (res.stop_reason === 'refusal') throw new Error('Claude 拒絕處理這批新聞')
@@ -174,7 +178,7 @@ export async function runThaiNews(opts: { hours?: number; dryRun?: boolean } = {
         `🇹🇭 泰國新聞 ${range}，共 ${posts.length} 則（每則一個訊息，長按即可複製）`,
         ...posts.map((p) => `${p.text}\n\n來源：\n${p.sources.join('\n')}`),
       ]
-    : [`🇹🇭 泰國新聞 ${range}：這段時間沒有重大新聞（共掃過 ${items.length} 則）`]
+    : [`🇹🇭 泰國新聞 ${range}：這段時間沒有值得發的新聞（共掃過 ${items.length} 則）`]
 
   if (!opts.dryRun) for (const m of messages) await sendTelegram(m)
   return { range, scanned: items.length, posts: posts.length, messages }
