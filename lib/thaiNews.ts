@@ -6,15 +6,17 @@ import Anthropic from '@anthropic-ai/sdk'
 // 不同媒體晚一點報導同一件事時不會再推（有新進展才寫成後續）。
 // 每則附新聞圖片與「發到 Threads」按鈕；曼谷 0～6 點的推送不響鈴。
 
-const FEEDS: { name: string; url: string }[] = [
+// pages：WordPress 新聞來源一頁只有最近 1.5～2 小時的新聞，白天會漏，多抓第 2 頁（?paged=2）
+type Feed = { name: string; url: string; pages?: number }
+const FEEDS: Feed[] = [
   { name: 'Thairath', url: 'https://www.thairath.co.th/rss/news' },
   { name: 'Khaosod', url: 'https://www.khaosod.co.th/feed' },
-  { name: 'Matichon', url: 'https://www.matichon.co.th/feed' },
+  { name: 'Matichon', url: 'https://www.matichon.co.th/feed', pages: 2 },
   { name: 'Bangkok Post', url: 'https://www.bangkokpost.com/rss/data/most-recent.xml' },
-  { name: 'Khaosod English', url: 'https://www.khaosodenglish.com/feed/' },
-  { name: 'The Thaiger', url: 'https://thethaiger.com/feed' },
+  { name: 'Khaosod English', url: 'https://www.khaosodenglish.com/feed/', pages: 2 },
+  { name: 'The Thaiger', url: 'https://thethaiger.com/feed', pages: 2 },
   { name: 'Marketing Oops', url: 'https://www.marketingoops.com/feed/' },
-  { name: 'Marketeer', url: 'https://marketeeronline.co/feed' },
+  { name: 'Marketeer', url: 'https://marketeeronline.co/feed', pages: 2 },
   { name: 'Brand Inside', url: 'https://brandinside.asia/feed/' },
 ]
 
@@ -78,9 +80,14 @@ function parseDate(s: string): number {
   return Date.parse(withTz)
 }
 
-async function fetchFeed(feed: { name: string; url: string }): Promise<NewsItem[]> {
+async function fetchFeed(feed: Feed): Promise<NewsItem[]> {
+  const urls = Array.from({ length: feed.pages ?? 1 }, (_, i) => (i ? `${feed.url}?paged=${i + 1}` : feed.url))
+  return (await Promise.all(urls.map((url) => fetchFeedPage(feed.name, url)))).flat()
+}
+
+async function fetchFeedPage(name: string, url: string): Promise<NewsItem[]> {
   try {
-    const res = await fetch(feed.url, {
+    const res = await fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0 (news-digest)' },
       signal: AbortSignal.timeout(15_000),
       cache: 'no-store',
@@ -88,7 +95,7 @@ async function fetchFeed(feed: { name: string; url: string }): Promise<NewsItem[
     if (!res.ok) return []
     const xml = await res.text()
     return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) ?? []).map((it) => ({
-      source: feed.name,
+      source: name,
       title: tag(it, 'title'),
       link: tag(it, 'link'),
       summary: tag(it, 'description').slice(0, 300),
@@ -96,7 +103,7 @@ async function fetchFeed(feed: { name: string; url: string }): Promise<NewsItem[
       image: findImage(it),
     }))
   } catch (err) {
-    console.error('[thai-news] feed failed', feed.name, err)
+    console.error('[thai-news] feed failed', url, err)
     return []
   }
 }
