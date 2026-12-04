@@ -166,7 +166,7 @@ async function writePosts(items: NewsItem[], sent: SentEntry[]): Promise<Post[]>
 - 不挑：一般小車禍、地方小案件、純股市盤勢、企業人事異動、沒有話題性的公關稿。
 - 不同媒體報導同一件事，合併成一則，ids 放所有相關新聞的編號。
 - 使用者訊息會附上最近兩天已經推過的新聞。同一件事沒有新進展就不要再寫；有新進展（新數字、官方回應、結果出爐）才寫，第一行開頭標「【後續】」，內容聚焦在新的部分。
-- 最多 10 則，大事排前面，生活小事排後面。真的沒有讀者會有興趣的就回傳空陣列。
+- 最多 15 則，大事排前面，生活小事排後面。真的沒有讀者會有興趣的就回傳空陣列。
 
 寫法：
 - 繁體中文、台灣用語，泰國人名地名第一次出現時附英文或泰文原名。
@@ -316,7 +316,7 @@ export async function runThaiNews(opts: { hours?: number; dryRun?: boolean } = {
     .filter((n) => !sentLinks.has(n.link))
     .filter((n) => !seen.has(n.link) && seen.add(n.link))
     .sort((a, b) => b.published - a.published)
-    .slice(0, 120)
+    .slice(0, 300)
 
   const range = `${bkkTime(from)}～${bkkTime(to).slice(-5)}`
   const posts = items.length ? await writePosts(items, recent) : []
