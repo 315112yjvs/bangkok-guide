@@ -1,3 +1,4 @@
+import { createHash } from 'crypto'
 import Anthropic from '@anthropic-ai/sdk'
 
 // 泰國新聞推播：每逢曼谷時間偶數點，抓過去兩小時的泰國新聞 RSS，
@@ -321,7 +322,13 @@ function threadsUrl(text: string): string {
   return `https://www.threads.com/intent/post?text=${encodeURIComponent(text)}`
 }
 
-export async function runThaiNews(opts: { hours?: number; dryRun?: boolean } = {}) {
+/** Telegram webhook 的驗證碼：由 Bot token 推出來，不用另外設環境變數 */
+export function telegramWebhookSecret(): string {
+  const token = process.env.TELEGRAM_BOT_TOKEN
+  return token ? createHash('sha256').update(`thai-news-webhook:${token}`).digest('hex').slice(0, 48) : ''
+}
+
+export async function runThaiNews(opts: { hours?: number; dryRun?: boolean; silent?: boolean } = {}) {
   const { from, to } = newsWindow(Date.now(), opts.hours)
   const [all, state] = await Promise.all([Promise.all(FEEDS.map(fetchFeed)).then((r) => r.flat()), readState()])
   const recent = state.sent.filter((e) => e.at > to - KEEP_MS)
@@ -343,7 +350,7 @@ export async function runThaiNews(opts: { hours?: number; dryRun?: boolean } = {
   )
 
   const bkkHour = new Date(to + BKK_OFFSET).getUTCHours()
-  const silent = bkkHour <= 6
+  const silent = opts.silent ?? bkkHour <= 6
   const header = posts.length
     ? `🇹🇭 泰國新聞 ${range}，共 ${posts.length} 則（按「發到 Threads」會開啟 Threads 並帶入文字）`
     : `🇹🇭 泰國新聞 ${range}：這段時間沒有值得發的新聞（共掃過 ${items.length} 則）`

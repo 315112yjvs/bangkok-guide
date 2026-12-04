@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 // 不需登入即可呼叫的 API：
 //  - /api/admin/auth：登入端點本身
 //  - /api/photo：公開詳情頁/卡片的照片代理（CDN 快取）
-const PUBLIC_API = ['/api/admin/auth', '/api/photo']
+//  - /api/telegram：Telegram Bot webhook，路由自己驗 secret_token 與聊天室
+const PUBLIC_API = ['/api/admin/auth', '/api/photo', '/api/telegram']
 const CRON_PATHS = ['/api/ig-sync', '/api/refresh-hours', '/api/thai-news']
 
 async function sha256Hex(input: string): Promise<string> {
