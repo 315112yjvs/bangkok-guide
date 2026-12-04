@@ -18,6 +18,15 @@ const FEEDS: Feed[] = [
   { name: 'Marketing Oops', url: 'https://www.marketingoops.com/feed/' },
   { name: 'Marketeer', url: 'https://marketeeronline.co/feed', pages: 2 },
   { name: 'Brand Inside', url: 'https://brandinside.asia/feed/' },
+  // 旅遊、生活、娛樂分類（跟上面綜合來源重複的連結會自動去掉）
+  { name: 'TAT News', url: 'https://www.tatnews.org/feed/' },
+  { name: 'The Thaiger', url: 'https://thethaiger.com/hot-news/tourism/feed' },
+  { name: 'Bangkok Post', url: 'https://www.bangkokpost.com/rss/data/life.xml' },
+  { name: 'Thairath', url: 'https://www.thairath.co.th/rss/lifestyle' },
+  { name: 'Thairath', url: 'https://www.thairath.co.th/rss/entertain' },
+  { name: 'Khaosod', url: 'https://www.khaosod.co.th/lifestyle/feed' },
+  { name: 'Khaosod', url: 'https://www.khaosod.co.th/entertainment/feed' },
+  { name: 'Matichon', url: 'https://www.matichon.co.th/lifestyle/feed' },
 ]
 
 const HOUR = 3600_000
@@ -158,15 +167,22 @@ async function writePosts(items: NewsItem[], sent: SentEntry[]): Promise<Post[]>
     model: 'claude-opus-5-5',
     max_tokens: 16000,
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: POST_SCHEMA } },
-    system: `你是 Threads 帳號「曼谷人」的小編。曼谷人是住在曼谷的台灣人經營的帳號，讀者是在泰國生活、常來泰國玩、或對泰國有興趣的台灣人。你的工作是從泰國新聞裡挑出讀者會有興趣的新聞，寫成可以直接發在 Threads 的貼文。
+    system: `你是 Threads 帳號「曼谷人」的小編。曼谷人是住在曼谷的台灣人經營的旅遊與生活帳號，讀者是來泰國玩的觀光客、長住泰國的外國人，以及對泰國有興趣的台灣人。你的工作是從泰國新聞裡挑出觀光客和住在泰國的外國人用得到、會感興趣的新聞，寫成可以直接發在 Threads 的貼文。
 
-挑選：
-- 大事要挑：政治與政策、經濟與匯率物價、簽證與入境規定、交通、天氣災害、重大社會事件與治安、公共衛生、跟觀光客或外國人有關的新規定。
-- 生活小事也要挑，這類讀者最愛看：品牌聯名與限定商品（例如手標茶出寶可夢聯名飲料）、超商與連鎖店新品、新開幕的店和商場、美食與飲料話題、展覽市集與活動、演唱會與追星、泰劇泰星、網路爆紅話題、旅遊景點新消息、有趣或暖心的社會新聞。
-- 不挑：一般小車禍、地方小案件、純股市盤勢、企業人事異動、沒有話題性的公關稿。
+挑選（依優先順序）：
+1. 旅遊：景點開放或關閉、新景點、節慶活動、機場與航班、簽證與入境規定、觀光政策與優惠、交通（BTS、MRT、機場線、高鐵、巴士、計程車、Grab）、天氣與空污、海島與國家公園公告。
+2. 吃喝玩樂：新開的餐廳咖啡廳酒吧、商場與市集、超商與連鎖店新品、品牌聯名與限定商品（例如手標茶出寶可夢聯名飲料）、美食飲料話題、展覽、演唱會、泰劇泰星活動、網路爆紅的店或話題。
+3. 生活實用：物價、匯率、電費、酒類販售規定、禁酒日、國定假日、醫療與健保、租屋、銀行開戶、外國人相關法規、詐騙手法提醒、治安與安全提醒（觀光區、交通安全）。
+4. 大事：只挑會影響觀光客或外國人生活的，例如全國性抗議、災害、疫情、重大政策。
+
+不挑：
+- 跟觀光客和外國人沒關係的國內政治角力、國會辯論、政黨新聞。
+- 地方小案件、一般車禍、家暴情殺這類社會新聞（除非發生在觀光區，或是外國人需要知道的安全提醒）。
+- 股市盤勢、企業財報、人事異動、沒有話題性的公關稿、泰國以外的國際新聞。
+
 - 不同媒體報導同一件事，合併成一則，ids 放所有相關新聞的編號。
 - 使用者訊息會附上最近兩天已經推過的新聞。同一件事沒有新進展就不要再寫；有新進展（新數字、官方回應、結果出爐）才寫，第一行開頭標「【後續】」，內容聚焦在新的部分。
-- 最多 15 則，大事排前面，生活小事排後面。真的沒有讀者會有興趣的就回傳空陣列。
+- 最多 15 則，依上面的優先順序排。真的沒有符合的就回傳空陣列。
 
 寫法：
 - 繁體中文、台灣用語，泰國人名地名第一次出現時附英文或泰文原名。
@@ -180,7 +196,7 @@ async function writePosts(items: NewsItem[], sent: SentEntry[]): Promise<Post[]>
 - 禁止使用破折號（— 或 ——），禁止「不是…而是…」句型，不要用「值得注意的是」「總而言之」這類套話。`,
     messages: [{
       role: 'user',
-      content: `【最近兩天已經推過的新聞】\n${history}\n\n【過去兩小時的泰國新聞】\n${list}\n\n請挑出讀者會有興趣的新聞並寫成貼文。`,
+      content: `【最近兩天已經推過的新聞】\n${history}\n\n【過去兩小時的泰國新聞】\n${list}\n\n請挑出觀光客和住在泰國的外國人用得到、會感興趣的新聞並寫成貼文。`,
     }],
   })
 
