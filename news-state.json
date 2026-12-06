@@ -1,59 +1,6 @@
 {
  "sent": [
   {
-   "at": 1796346057908,
-   "title": "詩麗吉太后火化大典6日大彩排",
-   "links": [
-    "https://www.matichon.co.th/politics/news_6001761"
-   ]
-  },
-  {
-   "at": 1796346057908,
-   "title": "政府成立戰情室迎戰不信任辯論",
-   "links": [
-    "https://www.matichon.co.th/politics/news_6001629"
-   ]
-  },
-  {
-   "at": 1796346057908,
-   "title": "屋頂太陽能補助每戶7.5萬泰銖",
-   "links": [
-    "https://www.matichon.co.th/politics/news_6001752"
-   ]
-  },
-  {
-   "at": 1796346057908,
-   "title": "素攀武里商場槍擊案1死1重傷",
-   "links": [
-    "https://www.khaosod.co.th/breaking-news/news_10493192"
-   ]
-  },
-  {
-   "at": 1796346057908,
-   "title": "曼谷PM2.5升高、北部山頂7度",
-   "links": [
-    "https://www.thairath.co.th/news/local/bangkok/2976254",
-    "https://www.matichon.co.th/local/news_6002010",
-    "https://www.thairath.co.th/news/local/bangkok/2976253",
-    "https://thethaiger.com/hot-news/weather/thailand-weather-today-4-december-2026",
-    "https://www.khaosod.co.th/breaking-news/news_10493181"
-   ]
-  },
-  {
-   "at": 1796346057908,
-   "title": "儲蓄銀行推最高9.99%存款方案",
-   "links": [
-    "https://www.matichon.co.th/economy/news_6002009"
-   ]
-  },
-  {
-   "at": 1796346057908,
-   "title": "第三台澄清節目沒有停播",
-   "links": [
-    "https://www.khaosod.co.th/entertainment/news_10493194"
-   ]
-  },
-  {
    "at": 1796353273521,
    "title": "素攀商場槍擊案警方說明動機",
    "links": [
@@ -851,6 +798,42 @@
    "title": "納溫塔遭冒名賣假乳霜損失破億",
    "links": [
     "https://www.thairath.co.th/entertain/news/2976541"
+   ]
+  },
+  {
+   "at": 1796526048922,
+   "title": "素萬那普回應丟行李影片爭議",
+   "links": [
+    "https://www.khaosod.co.th/special-stories/news_10495066"
+   ]
+  },
+  {
+   "at": 1796526048922,
+   "title": "12/9至11泰國上半部天氣不穩",
+   "links": [
+    "https://www.thairath.co.th/news/local/2976592",
+    "https://www.khaosod.co.th/breaking-news/news_10495035"
+   ]
+  },
+  {
+   "at": 1796526048922,
+   "title": "曼谷PM2.5今晨24區超標",
+   "links": [
+    "https://www.thairath.co.th/news/local/bangkok/2976591"
+   ]
+  },
+  {
+   "at": 1796526048922,
+   "title": "暹羅公園城已開放設施清單",
+   "links": [
+    "https://www.matichon.co.th/local/news_6004394"
+   ]
+  },
+  {
+   "at": 1796526048922,
+   "title": "中國男子曼谷失蹤 1小時尋獲",
+   "links": [
+    "https://www.khaosod.co.th/crime/news_10495057"
    ]
   }
  ]
