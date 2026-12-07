@@ -1,14 +1,6 @@
 {
  "sent": [
   {
-   "at": 1796432433280,
-   "title": "12/5天氣：南部雨減弱、北部轉涼",
-   "links": [
-    "https://www.khaosod.co.th/breaking-news/news_10494389",
-    "https://thethaiger.com/hot-news/weather/thailand-weather-today-5-december-2026"
-   ]
-  },
-  {
    "at": 1796439644296,
    "title": "泰國金價開盤大漲2,100泰銖",
    "links": [
@@ -562,6 +554,36 @@
    "title": "Motor Expo 2026 搭粉紅線有免費接駁",
    "links": [
     "https://www.thairath.co.th/news/auto/news/2976705"
+   ]
+  },
+  {
+   "at": 1796612448973,
+   "title": "12/7曼谷PM2.5仍有11區超標",
+   "links": [
+    "https://www.thairath.co.th/news/local/bangkok/2976725"
+   ]
+  },
+  {
+   "at": 1796612448973,
+   "title": "12/7泰國金價開盤跌350泰銖",
+   "links": [
+    "https://www.matichon.co.th/economy/news_6005275"
+   ]
+  },
+  {
+   "at": 1796612448973,
+   "title": "【後續】科河污染 鎖定緬甸6處礦區",
+   "links": [
+    "https://www.thairath.co.th/news/politic/2976754",
+    "https://www.matichon.co.th/politics/news_6005256"
+   ]
+  },
+  {
+   "at": 1796612448973,
+   "title": "【後續】湄索少年遭碎片擊中已脫險",
+   "links": [
+    "https://www.thairath.co.th/news/politic/2976730",
+    "https://www.matichon.co.th/politics/news_6005222"
    ]
   }
  ]
