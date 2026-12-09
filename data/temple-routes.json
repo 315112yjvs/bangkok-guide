@@ -56,5 +56,45 @@
       "At every stop, say your name and birthday clearly before making your wish",
       "Dress modestly: no sleeveless tops, shorts or short skirts"
     ]
+  },
+  {
+    "slug": "jim-thompson-half-day",
+    "title_zh": "金湯普森半日遊：博物館、運河泰料、貓咪咖啡廳走路串起來",
+    "short_zh": "金湯普森博物館半日遊",
+    "intro_zh": "三個地點都在 BTS National Stadium 站旁的 Kasem San 巷子裡，走路就能串起來。先看金湯普森的柚木老屋，再到 Saen Saep 運河邊吃泰式午餐，最後去 Baan Saen Saep 吹冷氣休息、找貓咪店長。",
+    "start_zh": "搭 BTS 到 National Stadium 站，從 1 號出口出站，走進 Soi Kasem San 2 約 5 分鐘就是金湯普森博物館。",
+    "duration_zh": "三站之間走路都在 5 分鐘內，含參觀和吃飯約 3 到 4 小時",
+    "title_en": "Jim Thompson Half-Day Walk: Museum, Canal-Side Thai Food and a Cat Café",
+    "short_en": "Jim Thompson House Half-Day Walk",
+    "intro_en": "All three stops sit in the Kasem San lanes next to BTS National Stadium, so you can walk the whole thing. Start with Jim Thompson’s teak houses, have a Thai lunch by the Saen Saep canal, then cool off at Baan Saen Saep and look for the café’s cat manager.",
+    "start_en": "Take the BTS to National Stadium Station, leave from Exit 1 and walk about 5 minutes down Soi Kasem San 2 to the Jim Thompson House.",
+    "duration_en": "Under 5 minutes’ walk between stops, about 3 to 4 hours with the visit and lunch",
+    "stops": [
+      {
+        "id": "b194965f-1ff4-4ac0-ba59-79cda707011d",
+        "note_zh": "每天 10:00 到 17:00 開放。門票約 200 到 250 泰銖，屋內要跟導覽才能參觀，到了先買票登記導覽場次。",
+        "note_en": "Open daily from 10:00 to 17:00. Tickets are about 200 to 250 baht, and the house can only be visited on a guided tour, so buy a ticket and book a tour slot first."
+      },
+      {
+        "id": "028ad5bf-1252-4a02-935d-b815b7c85a39",
+        "note_zh": "從博物館往 Saen Saep 運河走，沿著河邊就會看到。推薦打拋雞加荷包蛋，芒果糯米飯也很多人推。",
+        "note_en": "From the museum, head towards the Saen Saep canal and you’ll see it along the bank. Get the basil chicken with a fried egg, and the mango sticky rice is a popular pick too."
+      },
+      {
+        "id": "5f861848-a449-480e-9095-4e0d58c293fd",
+        "note_zh": "在 Soi Kasem San 1。吹冷氣休息，找找穿格子衣的貓咪店長。",
+        "note_en": "On Soi Kasem San 1. Cool off in the air-con and look for the cat manager in a checked shirt."
+      }
+    ],
+    "tips_zh": [
+      "Karemeen & Sobereen 只營業到下午 5 點、週日公休，週日來要另外找地方吃午餐",
+      "建議 10 點博物館一開門就到，參觀完剛好吃午餐",
+      "Baan Saen Saep 開到晚上 10 點，放在最後一站可以待久一點"
+    ],
+    "tips_en": [
+      "Karemeen & Sobereen closes at 5 PM and all day Sunday, so plan lunch elsewhere on Sundays",
+      "Arrive when the museum opens at 10:00 and you’ll finish just in time for lunch",
+      "Baan Saen Saep stays open until 10 PM, so the last stop is a good place to linger"
+    ]
   }
 ]

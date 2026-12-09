@@ -40,7 +40,7 @@ export function RouteView({ route, stops }: { route: TempleRoute; stops: Stop[] 
           <LanguageToggle lang={lang} setLang={setLang} tone="light" />
         </div>
         <p className="flex items-center gap-1.5 text-[12px] font-bold text-brand tracking-[0.08em] mb-2">
-          <Icon name="flower-2" size={15} /> {zh ? '一日路線' : 'DAY ROUTE'}
+          <Icon name={stops.every((s) => s.location.category === 'temple') ? 'flower-2' : 'route'} size={15} /> {zh ? '一日路線' : 'DAY ROUTE'}
         </p>
         <h1 className="font-liufen text-[28px] lg:text-[36px] text-ink leading-tight mb-3">{zh ? route.title_zh : route.title_en}</h1>
         <p className="text-[15px] text-ink/85 leading-[1.75] mb-4">{zh ? route.intro_zh : route.intro_en}</p>
@@ -75,7 +75,7 @@ export function RouteView({ route, stops }: { route: TempleRoute; stops: Stop[] 
                   {s.location.temple && (
                     <p className="text-[13px] text-muted mt-0.5">{zh ? s.location.temple.deity_zh : (s.location.temple.deity_en || s.location.temple.deity_zh)}</p>
                   )}
-                  <p className="text-[12px] text-brand mt-1.5 inline-flex items-center gap-0.5">{zh ? '怎麼拜、供品' : 'How to pray'} <Icon name="chevron-right" size={13} /></p>
+                  <p className="text-[12px] text-brand mt-1.5 inline-flex items-center gap-0.5">{s.location.temple ? (zh ? '怎麼拜、供品' : 'How to pray') : (zh ? '看介紹' : 'Details')} <Icon name="chevron-right" size={13} /></p>
                 </div>
               </Link>
               <p className="text-[14px] text-ink/85 leading-[1.7] mt-2.5">{zh ? s.note : s.noteEn}</p>

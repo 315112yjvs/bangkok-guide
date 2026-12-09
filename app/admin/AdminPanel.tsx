@@ -956,15 +956,16 @@ function TempleCard({ item, onUpdate, onRemove }: {
   )
 }
 
-// 一日路線：存在 data/temple-routes.json，站點從拜拜區的廟裡挑
+// 一日路線：存在 data/temple-routes.json，站點可以挑廟，也可以挑一般地點（餐廳、咖啡廳、景點）
 const emptyRoute = (slug: string): TempleRoute => ({
   slug, title_zh: '', short_zh: '', intro_zh: '', start_zh: '', duration_zh: '', stops: [], tips_zh: [],
   title_en: '', short_en: '', intro_en: '', start_en: '', duration_en: '', tips_en: [],
 })
 
-function RouteCard({ route, temples, onSave, onDelete }: {
+function RouteCard({ route, temples, places, onSave, onDelete }: {
   route: TempleRoute
   temples: Location[]
+  places: Location[]
   onSave: (r: TempleRoute) => Promise<string | null>
   onDelete: () => void
 }) {
@@ -985,7 +986,7 @@ function RouteCard({ route, temples, onSave, onDelete }: {
     return { ...prev, stops }
   })
   const used = new Set(r.stops.map(s => s.id))
-  const nameOf = (id: string) => temples.find(t => t.id === id)?.name_zh ?? '（找不到這間廟）'
+  const nameOf = (id: string) => places.find(t => t.id === id)?.name_zh ?? '（找不到這個地點）'
 
   async function save() {
     setSaving(true)
@@ -1058,8 +1059,13 @@ function RouteCard({ route, temples, onSave, onDelete }: {
               onChange={(e) => e.target.value && setR(prev => ({ ...prev, stops: [...prev.stops, { id: e.target.value, note_zh: '', note_en: '' }] }))}
               className="mt-2 border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-slate-400"
             >
-              <option value="">＋ 加一站（從拜拜區的廟挑）</option>
-              {temples.filter(t => !used.has(t.id)).map(t => <option key={t.id} value={t.id}>{t.name_zh}</option>)}
+              <option value="">＋ 加一站（廟或其他地點）</option>
+              <optgroup label="廟">
+                {temples.filter(t => !used.has(t.id)).map(t => <option key={t.id} value={t.id}>{t.name_zh}</option>)}
+              </optgroup>
+              <optgroup label="其他地點">
+                {places.filter(t => t.category !== 'temple' && !used.has(t.id)).map(t => <option key={t.id} value={t.id}>{t.name_zh}</option>)}
+              </optgroup>
             </select>
           </div>
 
@@ -1080,7 +1086,7 @@ function RouteCard({ route, temples, onSave, onDelete }: {
   )
 }
 
-function RouteEditor({ temples }: { temples: Location[] }) {
+function RouteEditor({ temples, places }: { temples: Location[]; places: Location[] }) {
   const [saved, setSaved] = useState<TempleRoute[] | null>(null)   // 已存進檔案的
   const [drafts, setDrafts] = useState<TempleRoute[]>([])           // 剛按新增、還沒存的
   const [version, setVersion] = useState(0)  // 存檔後重建卡片，表單回到存好的內容
@@ -1115,6 +1121,7 @@ function RouteEditor({ temples }: { temples: Location[] }) {
             key={`${version}-${i}`}
             route={route}
             temples={temples}
+            places={places}
             onSave={(r) => persist(saved.map((x, j) => j === i ? r : x))}
             onDelete={() => persist(saved.filter((_, j) => j !== i))}
           />
@@ -1124,6 +1131,7 @@ function RouteEditor({ temples }: { temples: Location[] }) {
             key={`draft-${route.slug}-${i}`}
             route={route}
             temples={temples}
+            places={places}
             onSave={async (r) => {
               const err = await persist([...saved, r])
               if (!err) setDrafts(drafts.filter((_, j) => j !== i))
@@ -1137,8 +1145,9 @@ function RouteEditor({ temples }: { temples: Location[] }) {
   )
 }
 
-function TemplePanel({ temples, onUpdate, onRemove, onAdded }: {
+function TemplePanel({ temples, places, onUpdate, onRemove, onAdded }: {
   temples: Location[]
+  places: Location[]   // 全部已上架地點，一日路線挑站用
   onUpdate: (id: string, updates: Partial<Location>) => Promise<void>
   onRemove: (id: string) => Promise<void>
   onAdded: () => void
@@ -1179,7 +1188,7 @@ function TemplePanel({ temples, onUpdate, onRemove, onAdded }: {
         {msg && <p className="text-xs font-bold text-indigo-600 mt-2">{msg}</p>}
       </div>
 
-      <RouteEditor temples={temples} />
+      <RouteEditor temples={temples} places={places} />
 
       <p className="text-sm font-bold text-slate-700 mb-2">廟</p>
       <div className="grid gap-2 xl:grid-cols-2 items-start">
@@ -2086,6 +2095,7 @@ export function AdminPanel() {
         {tab === 'temple' && (
           <TemplePanel
             temples={approved.filter(l => l.category === 'temple')}
+            places={[...approved].sort((a, b) => a.name_zh.localeCompare(b.name_zh, 'zh-Hant'))}
             onUpdate={handleUpdate}
             onRemove={handleRemove}
             onAdded={() => { setHasUnsaved(true); loadData() }}

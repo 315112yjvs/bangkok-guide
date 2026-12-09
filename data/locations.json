@@ -24967,5 +24967,81 @@
     "base_tag": "hidden_gem",
     "approved_at": "2026-12-02T16:05:47.117Z",
     "slug": "marlo-coffee-and-bread-maker"
+  },
+  {
+    "id": "b194965f-1ff4-4ac0-ba59-79cda707011d",
+    "name_zh": "金湯普森博物館",
+    "name_en": "Jim Thompson House Museum",
+    "name_th": "พิพิธภัณฑ์บ้าน จิม ทอมป์สัน",
+    "address_th": "6 ซ. เกษมสันต์ 2 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330",
+    "description_zh": "Jim Thompson 是讓泰絲重新走上國際的美國人，1967 年在馬來西亞金馬崙高原失蹤，至今沒有下落。他在 Saen Saep 運河邊的家由六棟泰式柚木老屋拼成，屋裡留著他收藏的佛像、瓷器和畫作，花園綠意很濃。屋內要跟導覽才能進去，到了先買票登記場次。",
+    "description_en": "Jim Thompson was the American who put Thai silk back on the world map, then vanished in Malaysia’s Cameron Highlands in 1967 and was never found. His canal-side home is six traditional teak houses joined together, still filled with his Buddha images, ceramics and paintings, set in a lush garden. The interior can only be seen on a guided tour, so buy a ticket and book a slot when you arrive.",
+    "category": "attraction",
+    "address": "6 Soi Kasem San 2, Khwaeng Wang Mai, Pathum Wan, Krung Thep Maha Nakhon 10330",
+    "lat": 13.7493569,
+    "lng": 100.5281613,
+    "photos": [
+      "/photos/b194965f-1ff4-4ac0-ba59-79cda707011d/0.jpg",
+      "/photos/b194965f-1ff4-4ac0-ba59-79cda707011d/1.jpg",
+      "/photos/b194965f-1ff4-4ac0-ba59-79cda707011d/2.jpg",
+      "/photos/b194965f-1ff4-4ac0-ba59-79cda707011d/3.jpg"
+    ],
+    "source": "manual",
+    "source_url": "https://www.google.com/maps/search/?api=1&query=Jim%20Thompson%20House%20Museum%206%20Soi%20Kasem%20San%202%2C%20Khwaeng%20Wang%20Mai%2C%20Pathum%20Wan%2C%20Krung%20Thep%20Maha%20Nakhon%2010330&query_place_id=ChIJWVT7hDKZ4jARGJOhe21RhOk",
+    "rating": 4.5,
+    "price_range": 2,
+    "tag": "evergreen",
+    "area": "Siam",
+    "highlights": [
+      "柚木老屋",
+      "導覽參觀"
+    ],
+    "approved_at": "2026-12-09T06:29:36.535Z",
+    "photo_refs": [
+      "places/ChIJWVT7hDKZ4jARGJOhe21RhOk/photos/Af18TIqcpLoUSPKFDzZqRtAWkxYuCSva_P8v8YopEO6JG1oaUnaAAfY-ts3Qi9RxF6yAHjmeaEzE6LpzDkQMHmaGx237tjA6AKtQsW2pjTQ7Dv_vsRkQFqE7KJaioiiqTI48hX_Kuln8Z9E0ecXsRvq1c1TkomK1dkG5-DsYC0feTgm0TzX5kW1eFhx5MhQBz3vXPEmAWiqQfmY8C8ZsBYwr1e54g4PiRPFAeWhLetOKDdKdeN5A_ZUDBVcwTLr4C9oPrYJSElTcRqYeO5Ze2AWRyr1N06mGNNyxEFaT2LVqFbl_cOf2iwB6NUuTv5pUpbNQ5XYLDlbJVOQnk56ezHzeqNiukVI3nvXuWXSud7Q1nxuwjPa4WGZkihcr3mkWiytCICFOJv9Ut7VyP1btEJusL3xjGxl_",
+      "places/ChIJWVT7hDKZ4jARGJOhe21RhOk/photos/Af18TIq-l8v4zGukb64loiPAd4ZVwKGi1sS5lMqrODMibG5XDMst3PVUaZaH6t86JpR1M9yodJIj51DWVdvDpSWRGeTOKhhXgeqfq3utk9-HrOaQUxAGdB8ah-IBN08Rckh-eY_fj8d9Ds3qFDDWaqX85bc7-nSovumBNdmP48iA399d9dWn4_YVTOxsx73fkrQR3y8Luvh9PHh1HQ_v60YR6KH65-Bes25g_mJP8iBdK-VcHQPdHLMeuI5Ajy-mBO4fQCX1K8Fs-rTY4TenoiOotiK2NAlrEuCeA2Q5ps_Ru7CrWiNzCFxrOJ4I-VdwVWD2EZIYCizTbFMTNMLpwY7FtPe9r7xOw4i2meUAeW_GJOPlmF4G_MqcyOxfLEhZdfcNOpw74Um_qLU80rx94wqdgGwnGQ",
+      "places/ChIJWVT7hDKZ4jARGJOhe21RhOk/photos/Af18TIqL_gwKyxI_nTEqdvrz56Xwj_M5lg_x1_M8x5I16cTndsBBMQzRDILFtYeqyOAwk9kDJX-g99sAcwKcV-oHV0RgCdiE3Cv5dqS9SgrLLC2f8VqxvdD8skLqEEvkvUGmRYerE7VpbmPnHrilnhOplp2-EG_LsZJQh0GhsMZS-d8PLKTJnQmtyhVg7nTjrepeS76R4bxpKO1XasEiXeHNBvQbKlIqgcxSKbHSg1l7rEuBYuQqMXWaDYijEUi9WeTVvMSM7TK72vH44_Io0Puj6bJLXesqRl9YYHIMgfIocA5Ff1FWVc_dgu2SdYjg_RKfLqkM5gSTB9YClFLv_RRg6iDLC2bOu6CZgM0UUVxF1gbNao11ThIxa40LhNfpALcZDtuis5Te16byWu3dpBajjh92q4hRDzs",
+      "places/ChIJWVT7hDKZ4jARGJOhe21RhOk/photos/Af18TIqQn7yUJbYKxTZRsR22X_jW-_PPeUGHofZA0dxmFAej9eYkEg__3hrZIMGaiViE3iAk35NUo5ko8YkOnZmWbXBCYQwCZfKk4IwvDmGyJ4WdydrzJXSGffWU7oh2x643PB48zpOsT18zDzSU5xgcyCI7puewCg_c_fuZnuwvK5yh9pF2EzOWBzHogj0PV7lzQ4oYDgA5x8g_Uhv65zcBul_NjGrFd2Dw5u7ywmlw_yuORHV9MSENaCotIA0FHBAXyfumDEnCPd9YSqLg6eoPFZ4hmyXW1OaNRs4jsnPiCp5HSd8IPAmEiFdEd62dczJjC-I9NLIkTQO8S0sH79tWrTzfSDlcHj4fWhnGhlSdWC-F4i9R0Sh698oRF__vBP-X-Qar5MBL3dd2w2lE50SyUtGzRLDytbkiVHPt6jdAqLa0",
+      "places/ChIJWVT7hDKZ4jARGJOhe21RhOk/photos/Af18TIpRGw4zMSMutMO-oHbSL0zlSK5Htj9nl7TYoQXrHWVUR_TWrvJIWAvXLZqghh3fg4uix-An0rONnouzqAVZeI1pO6mNa6XZ8HCoI6TIKvJwutnjpXdHQAdf-C_OYUsG8bSFRW-80vbQsHCF_gYgzFSJRdent4DhmZD7SO_lJtt0IbmMsc5d1WeE3JO8KLpr6mIhZ5M37M8ETa-3jCBHiHztXeKNdH_ghnFQgnvbfcI7dO5Wg4ejJfJiaCP7hCLn_njwcWRJ-XcwQ4lg46nH_ntjsp-kTsmYSZ5VS9GeKlKDQFsU6DPS-b6kMmTSAJjb1S86Qe5Y6OtZa9X-dztcBHzzeABbMjSfqwlYSDGqL3oZU8y9RHvlU7x_4ytbBkCjVyreY5JsG0QG4MTXtNt9sw0d-Q",
+      "places/ChIJWVT7hDKZ4jARGJOhe21RhOk/photos/Af18TIrjBP9PG1md6TSDTP042kYiOlSuWzTJR0iIEIqst9dW4cQ03DRzVqkzUNTuVk8SmXGGw9OR2SW27-WesSfDu_VmPcK5SoiZAE7FLMP-m3AVjqpD0iWaZj_D0hOCslIRlRIIutuCxyZrCGqjLY_isghC76yITE1I8A39TLMbPgLJKcbh5Bq1GA2B5OCk9fUMtfP4aNSbZ88qcYGSIwO0F2KDKxZAFEXEUH7_sjTOtAJFsQWvGbtA1Ba1MrHszDiuy_x7hXZioPJuvYbHIoqxcl-bgmYVoFI6OdzrzcXNz332TvBwoyUPrSAtKkU2pYMv8epyTKYYUO3DqWzATIrXUqn4cQyqhQQctj1K9cAFV5SXNvG89bPKafev0GpfMHTUyXjEO2m-kTvtWqxIROcz7WiwpRtMi1Fc-jsfhmEGKkRUsA"
+    ]
+  },
+  {
+    "id": "028ad5bf-1252-4a02-935d-b815b7c85a39",
+    "name_zh": "Karemeen & Sobereen",
+    "name_en": "Karemeen & Sobereen",
+    "name_th": "Sobereen ( Madame Smoothie)",
+    "address_th": "25/13 ถ. พระรามที่ 1 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330",
+    "description_zh": "金湯普森博物館旁、Saen Saep 運河邊的穆斯林泰式小館，價格平實。打拋雞加一顆荷包蛋是最多人點的吃法，飯後再來一份芒果糯米飯。只營業到下午五點，週日公休。",
+    "description_en": "A small Muslim-run Thai eatery on the Saen Saep canal, right by the Jim Thompson House, with easygoing prices. Most people order the basil chicken with a fried egg on top, then finish with mango sticky rice. Open until 5 PM and closed on Sundays.",
+    "category": "food",
+    "address": "25/13 Rama I Rd, Khwaeng Wang Mai, Pathum Wan, Krung Thep Maha Nakhon 10330",
+    "lat": 13.7495031,
+    "lng": 100.5275664,
+    "photos": [
+      "/photos/028ad5bf-1252-4a02-935d-b815b7c85a39/0.jpg",
+      "/photos/028ad5bf-1252-4a02-935d-b815b7c85a39/1.jpg",
+      "/photos/028ad5bf-1252-4a02-935d-b815b7c85a39/2.jpg",
+      "/photos/028ad5bf-1252-4a02-935d-b815b7c85a39/3.jpg"
+    ],
+    "source": "manual",
+    "source_url": "https://www.google.com/maps/search/?api=1&query=Karemeen%20%26%20Sobereen%2025%2F13%20Rama%20I%20Rd%2C%20Khwaeng%20Wang%20Mai%2C%20Pathum%20Wan%2C%20Krung%20Thep%20Maha%20Nakhon%2010330&query_place_id=ChIJ-6uDGzOZ4jARXgVRQLxdeLI",
+    "rating": 4.5,
+    "price_range": 1,
+    "tag": "hidden_gem",
+    "area": "Siam",
+    "highlights": [
+      "打拋雞加荷包蛋",
+      "芒果糯米飯"
+    ],
+    "approved_at": "2026-12-09T06:29:37.145Z",
+    "photo_refs": [
+      "places/ChIJ-6uDGzOZ4jARXgVRQLxdeLI/photos/Af18TIq67Am41czRXTo5ohwA4b6h18pfZoK4iTKLPpTaDd-zIik9b02OrvOhIQb4r-rEwjaZfOofAk0TL25CfbkKia2iivu5jDP5EryzLBfch7efl-hF4ZY6RNjhKFqe0yG_mWwQtaRk47VlmpBNfj0Y73D1MsWn0jJqDmMpE-bKHtEY5SvfVcwwvNMI-3YpvnNSExjwfVqYUFvbqjZWs9nvMiDgO12yAHJQD2_uLVC0d2v_DDVyeMZBvKdZMuZm3x0tA7e7x7q_Zguegeyc6rua7efbQhhvvewsqzXTPrWdloZFtulrcHdrcPAuLurulKFjreg3P96MwgLzEg2SK07utipGVDcQEzxBNVYUm4MiCN0SIoSgf6CK7JPh_V0eBvZW53fOImhK4voW-E5BMUXsNKqvHgZG44s7ojyFMQGe09rpYQ",
+      "places/ChIJ-6uDGzOZ4jARXgVRQLxdeLI/photos/Af18TIp6R_857NoEnRCPHiSaiDSJl3YUcgSucH6H0gM-Xaxji3X_FhrImYPiOWl8Xn9mPaSdI_3jzKEfxeBd9DgBT4k94ALcZU3U4bTpdjBmgHMhoVJ0qx2-DhekAX3E6oLT3U1takeAzQRBwQkwLvogTa9x0Z_1JyikHWn5iHFN3cwzkMoAVppHssEOhTmCGsv5-qDl5cgTDistX8X26ZEWPjMLKgiO-j5nxhFT6UHbBZ4ftLHFQHKTX5zba4AiCMSjwoQclrynShzBgGzUBqL8GoaNNvkyZjZIA6_XV9Aq7V40Hm2vSg3fe6nZXI2jLRTANgCE6oYjwHBlAEuZe6nwX1pIQbh7Z_-sUTCppn_HcaZgcSB-BO7tce81HRNuXj9Z34FF71epSGkPIhzlVjLPmzbw1Rs_JGA",
+      "places/ChIJ-6uDGzOZ4jARXgVRQLxdeLI/photos/Af18TIq_ypR_uc_zFYEaUyjcPWudYqJcbeeLXsb1CsXO2_7uwZPsnc2G4al7hvh9W80TgWy0Zcujd4TZRozYGGkVZNS_JCqKDbqwBmeXsZfqT00ZWkJcxY4jEBZsMBBwtAl_eDdjIyOHEez7h4MbzEx5JdcdPquhjf-kC59604-Ufq8pratj4Anba_KKMhF_6RO3S8iaM5PWLyfn3uX2gsmenI38YXm61JkYggqac4wixo7FDX9s5iy1gZgyatGCcgXP4zYC6ToM_KYcOFHCA3pK-qS3V0FScWoSF-YmhqBZ1N3K5N-SAr50ypvmxnVF8RHL5DSZrWEs1MprodaFeIW9Gw5fm-sI2IIzr-8zLPhhYxDG90I2FqETRsai5gRyIDwi_VHEUCPf7WwJc6-PkYwIRFAVSEV8K7z4Dbtn1Ofe4uCCtw",
+      "places/ChIJ-6uDGzOZ4jARXgVRQLxdeLI/photos/Af18TIoDAB2OLpRUIKS4aFRzW4w1KGYLWH1cXmMnU56z7MadfIEQrco6_AyFpJao4XCs0kq4U6_uISQWD0uLM-5wYdEBhR9StJBbW4_JUTI2T_6NxCc-ymBEqli4ulwhZXAnkN4LvNHUBKAqRgD5nGLLGzev8ub8SRyvWemZHPfX643jWmzUP7-J5HEfwqV1_3IXnTYHAZRLXBJHVTQ9D_7s03iwPjjI9cjIOwegIK8Q75dRzlAJRvDhLiLrGXi8bL11jxViwtnq0kRyRsVfSBX2pMxKkNz_GHLeFThERdyEZMLYcHOAFhz8Evu1uzk-RON4FRYhITIhPaaq7d0a8hba6lIbkoAOzeAnpAJhcaIxHi3yNJHB7iHLsbvG8vx6drLAjc9nwEd50zpaL7-rvyj4dC3cpHKJTqtjfqQ",
+      "places/ChIJ-6uDGzOZ4jARXgVRQLxdeLI/photos/Af18TIqJ_mAxwhQBitu_Cp4vQR9nXygIb-q-rEvvrs_NW3yf9P-ztKsAUmzI6U8gBR0NyVoElZ-FSG_KQDdCxDBwR6mmIKMhluGbKO1IN92-xm8IgUN1ZeYnf9E7XTA2flaDYyI3dxIMhde-07dgzWeGw1vCux-hdNE1T6z_tR_tEPZp0rC5UuRzt9rS6bH3DVDYpliSQxfgUydnWfVKWdzpf2o36ziSV6QYQgjlNUCKSjxe6Cpb2A5eHGAq3PfOSApj5XETHuWws97gi7ira4P3vaXvvGKkso1ZchLIZT8skKTCZQ6_fZSCQgqp1s6fxrEO5Sfrvk1tI9-Ow_nJnovjh-Qtq2ijSQhjhH7ZyaXKCe8eYS5OuvrGKFgvyqXKoqWaEKJnAxO3akNlOYrQGUJA2opmuf1RsxmnxYo4Lz-KJBGazA",
+      "places/ChIJ-6uDGzOZ4jARXgVRQLxdeLI/photos/Af18TIpeyLyDNL0IRzN2yMPELw5whQ7lHJWgmNusrKCyDI2E-ogZgr-ngujEXXnZWE3vhf6l3x4ZEguHv8dFpGOf-U4xJZxLcze6evihWTyHHo7PdHwyKhmGZ-q5qU0N1a217_tnlGs22vskBj2mKhBnafOn17s2lQR0mtDbOuQYnROqU4zzUYjr2ERvrLSHNimPuNsR1m_mSGVAL91T_eui5DvCLRdZ9v6d1X58ehsfNoCEmCEtYuY3S4uvXsZRoYrM0vFO2PuSNCYDZkD0Gf5UoUdVsRf1TwuJOAi6-35j5G_haesqsdeUBo2alIcCAipAJnYLBqD3gWBXwwfRb4i7mydErFAzwv6ODKxqM-S5Vb5m-7C0Y3724vQSKTFHMMRhmYtEEQviM5VVwb7bsNTMN4piyukfVzogIpZf9B6lzA7Bfg"
+    ]
   }
 ]
