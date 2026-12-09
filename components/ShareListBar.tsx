@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import { Icon } from '@/components/icons/Icon'
 import { encodeList } from '@/lib/shareList'
 
@@ -22,7 +23,21 @@ export function ShareListBar({ ids, lang }: { ids: string[]; lang: 'zh' | 'en' }
   }
 
   return (
-    <div className="flex items-center gap-2 mb-4 p-3 rounded-lg bg-paper border border-line">
+    <div className="mb-4 space-y-2">
+    <Link
+      href="/plan"
+      className="flex items-center gap-3 p-3 rounded-lg border border-line hover:border-ink/30 tap"
+    >
+      <span className="shrink-0 w-9 h-9 rounded-full bg-paper border border-line text-brand flex items-center justify-center">
+        <Icon name="route" size={17} />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[13px] font-bold text-ink">{lang === 'zh' ? '把收藏排成行程' : 'Turn saved places into a trip'}</span>
+        <span className="block text-[11px] text-muted">{lang === 'zh' ? '分天排順序，一鍵開 Google Maps 路線' : 'Arrange by day and open the route in Google Maps'}</span>
+      </span>
+      <Icon name="chevron-right" size={18} className="shrink-0 text-muted" />
+    </Link>
+    <div className="flex items-center gap-2 p-3 rounded-lg bg-paper border border-line">
       <div className="flex-1 min-w-0">
         <p className="text-[13px] font-bold text-ink">{lang === 'zh' ? '分享清單給旅伴' : 'Share with your travel buddies'}</p>
         <p className="text-[11px] text-muted">{lang === 'zh' ? '對方點開就看到同一份清單' : 'They open the link and see the same list'}</p>
@@ -42,6 +57,7 @@ export function ShareListBar({ ids, lang }: { ids: string[]; lang: 'zh' | 'en' }
         <Icon name={copied ? 'check' : 'share'} size={13} />
         {copied ? (lang === 'zh' ? '已複製' : 'Copied') : (lang === 'zh' ? '分享' : 'Share')}
       </button>
+    </div>
     </div>
   )
 }
