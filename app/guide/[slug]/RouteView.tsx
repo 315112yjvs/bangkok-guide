@@ -9,19 +9,29 @@ import { photoUrl, FALLBACK_PHOTO } from '@/lib/photo'
 import type { TempleRoute } from '@/lib/templeRoutes'
 import type { Location } from '@/lib/types'
 
-type Stop = { location: Location; note: string; noteEn: string }
+type Stop = { location: Location; note: string; noteEn: string; placeId?: string | null }
 
-// 用 Google Maps 開一條依序經過每一站的步行路線
+// 用 Google Maps 開一條依序經過每一站的步行路線。
+// 有 place id 就帶店名＋place id，Google 才會指到正確的店；只給座標會被吸到附近別家（例如博物館裡的 Silk Cafe）
 function walkingUrl(stops: Stop[]) {
-  const pt = (l: Location) => `${l.lat},${l.lng}`
-  const ls = stops.map((s) => s.location)
+  const pt = (s: Stop) => (s.placeId ? s.location.name_en : `${s.location.lat},${s.location.lng}`)
+  const first = stops[0]
+  const last = stops[stops.length - 1]
+  const mid = stops.slice(1, -1)
   const params = new URLSearchParams({
     api: '1',
-    origin: pt(ls[0]),
-    destination: pt(ls[ls.length - 1]),
+    origin: pt(first),
+    destination: pt(last),
     travelmode: 'walking',
   })
-  if (ls.length > 2) params.set('waypoints', ls.slice(1, -1).map(pt).join('|'))
+  if (first.placeId) params.set('origin_place_id', first.placeId)
+  if (last.placeId) params.set('destination_place_id', last.placeId)
+  if (mid.length) {
+    // 中途站要全部都有 place id 才帶店名，否則一律用座標
+    const allIds = mid.every((s) => s.placeId)
+    params.set('waypoints', mid.map((s) => (allIds ? pt(s) : `${s.location.lat},${s.location.lng}`)).join('|'))
+    if (allIds) params.set('waypoint_place_ids', mid.map((s) => s.placeId).join('|'))
+  }
   return `https://www.google.com/maps/dir/?${params.toString()}`
 }
 

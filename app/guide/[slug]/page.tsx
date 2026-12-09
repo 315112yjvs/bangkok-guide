@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { readLocations, toCardLocation } from '@/lib/data'
 import { TEMPLE_ROUTES } from '@/lib/templeRoutes'
 import { RouteView } from './RouteView'
+import { extractPlaceId } from '@/lib/maps'
 
 export const revalidate = 3600
 
@@ -29,7 +30,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const all = readLocations()
   const stops = route.stops.flatMap((s) => {
     const loc = all.find((l) => l.id === s.id)
-    return loc ? [{ location: toCardLocation(loc), note: s.note_zh, noteEn: s.note_en }] : []
+    return loc ? [{ location: toCardLocation(loc), note: s.note_zh, noteEn: s.note_en, placeId: extractPlaceId(loc.source_url) }] : []
   })
   const url = `https://www.bkk-local.com/guide/${route.slug}`
   // 結構化資料：一日遊行程（依序經過的每一站）+ 麵包屑
