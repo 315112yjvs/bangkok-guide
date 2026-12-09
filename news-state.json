@@ -1,13 +1,6 @@
 {
  "sent": [
   {
-   "at": 1796576432361,
-   "title": "緬甸交火碎片波及湄索少年",
-   "links": [
-    "https://www.khaosod.co.th/breaking-news/news_10495745"
-   ]
-  },
-  {
    "at": 1796605242324,
    "title": "Ten Bangkok 世界最高樓計畫",
    "links": [
@@ -576,6 +569,24 @@
    "title": "True 5G 3CC 進駐MRT藍線22站",
    "links": [
     "https://www.matichon.co.th/economy/news_6007457"
+   ]
+  },
+  {
+   "at": 1796778043359,
+   "title": "12/9天氣 約30府有雷雨含曼谷",
+   "links": [
+    "https://www.matichon.co.th/local/news_6007531",
+    "https://www.thairath.co.th/news/local/2977155",
+    "https://thethaiger.com/hot-news/weather/thailand-weather-today-9-december-2026",
+    "https://www.khaosod.co.th/breaking-news/news_10497796",
+    "https://www.khaosod.co.th/breaking-news/news_10497791"
+   ]
+  },
+  {
+   "at": 1796778043359,
+   "title": "【後續】17礦區污染 12/11緊急會議",
+   "links": [
+    "https://www.matichon.co.th/politics/news_6007471"
    ]
   }
  ]
