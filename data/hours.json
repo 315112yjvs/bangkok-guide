@@ -9441,8 +9441,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.7,
-  "reviews": 199,
-  "checked_at": "2026-11-19T13:30:08.333Z"
+  "reviews": 204,
+  "checked_at": "2026-12-11T21:00:27.978Z"
  },
  "3f0cd986-1288-420b-8c02-a80b0b29ceed": {
   "week": [
@@ -9499,37 +9499,37 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 635,
-  "checked_at": "2026-11-19T13:30:08.354Z"
+  "reviews": 637,
+  "checked_at": "2026-12-11T21:00:28.234Z"
  },
  "32c2f12c-c373-4f0f-97d0-63ee3f7421aa": {
   "week": [
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ],
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ],
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ],
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ],
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ],
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ],
    [
-    "11:30–23:30"
+    "11:30–23:00"
    ]
   ],
   "status": "OPERATIONAL",
   "rating": 4.6,
-  "reviews": 144,
-  "checked_at": "2026-11-19T13:30:08.341Z"
+  "reviews": 147,
+  "checked_at": "2026-12-11T21:00:28.104Z"
  },
  "bde77a20-c6eb-4ac0-b4a6-5de6c5860797": {
   "week": [
@@ -9555,8 +9555,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 84,
-  "checked_at": "2026-11-19T13:30:08.309Z"
+  "reviews": 86,
+  "checked_at": "2026-12-11T21:00:27.863Z"
  },
  "055821a0-c3ed-45c4-9189-8acb6713a768": {
   "week": [
@@ -9584,8 +9584,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 813,
-  "checked_at": "2026-11-19T13:30:08.370Z"
+  "reviews": 818,
+  "checked_at": "2026-12-11T21:00:28.356Z"
  },
  "6a4b3c83-43a9-4bd9-bf09-2e86b2eb6ee0": {
   "week": [
@@ -9613,8 +9613,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.9,
-  "reviews": 172,
-  "checked_at": "2026-11-19T13:30:08.397Z"
+  "reviews": 174,
+  "checked_at": "2026-12-11T21:00:28.490Z"
  },
  "d2383486-a7d0-48d8-81f1-396c8ffcf3c0": {
   "week": [
@@ -9642,8 +9642,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 711,
-  "checked_at": "2026-11-19T13:30:08.414Z"
+  "reviews": 713,
+  "checked_at": "2026-12-11T21:00:28.645Z"
  },
  "a286c793-4dec-4b22-8e4b-d4108b2e0181": {
   "week": [
@@ -9671,8 +9671,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.6,
-  "reviews": 2701,
-  "checked_at": "2026-11-19T13:30:08.397Z"
+  "reviews": 2706,
+  "checked_at": "2026-12-11T21:00:28.598Z"
  },
  "8967b91f-d85b-497f-ae13-c5c44f958f64": {
   "week": [
@@ -9698,8 +9698,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.7,
-  "reviews": 269,
-  "checked_at": "2026-11-19T13:30:08.434Z"
+  "reviews": 274,
+  "checked_at": "2026-12-11T21:00:28.739Z"
  },
  "4841f83d-143e-4cc1-b6a0-178409e21505": {
   "week": [
@@ -9727,35 +9727,35 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.4,
-  "reviews": 363,
-  "checked_at": "2026-11-19T13:30:08.478Z"
+  "reviews": 364,
+  "checked_at": "2026-12-11T21:00:28.957Z"
  },
  "1964374a-4ff4-45e5-9470-e0743a5a4735": {
   "week": [
    [],
    [
-    "10:30–19:00"
+    "10:30–18:30"
    ],
    [
-    "10:30–19:00"
+    "10:30–18:30"
    ],
    [
-    "10:30–19:00"
+    "10:30–18:30"
    ],
    [
-    "10:30–19:00"
-   ],
-   [
-    "10:30–17:00"
+    "10:30–18:30"
    ],
    [
     "10:30–17:00"
+   ],
+   [
+    "10:30–18:30"
    ]
   ],
   "status": "OPERATIONAL",
   "rating": 5,
-  "reviews": 378,
-  "checked_at": "2026-11-19T13:30:08.455Z"
+  "reviews": 381,
+  "checked_at": "2026-12-11T21:00:28.851Z"
  },
  "bc096f5a-a986-4e8b-b546-6c471d702023": {
   "week": [
@@ -9783,8 +9783,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 433,
-  "checked_at": "2026-11-19T13:30:08.469Z"
+  "reviews": 434,
+  "checked_at": "2026-12-11T21:00:28.903Z"
  },
  "87144801-92a4-4dba-8164-c825b01d8807": {
   "week": [
@@ -9812,8 +9812,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.4,
-  "reviews": 142,
-  "checked_at": "2026-11-19T13:30:08.500Z"
+  "reviews": 143,
+  "checked_at": "2026-12-11T21:00:29.007Z"
  },
  "43d0aa1c-867f-4029-9cee-85d31098aa58": {
   "week": [
@@ -9841,8 +9841,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.7,
-  "reviews": 25,
-  "checked_at": "2026-11-19T13:30:08.509Z"
+  "reviews": 26,
+  "checked_at": "2026-12-11T21:00:29.063Z"
  },
  "aae02433-8205-47ff-9007-3504287a8a50": {
   "week": [
@@ -9868,8 +9868,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 1329,
-  "checked_at": "2026-11-19T13:30:08.535Z"
+  "reviews": 1330,
+  "checked_at": "2026-12-11T21:00:29.110Z"
  },
  "582d5616-aeba-4284-abfc-920970f0e2e5": {
   "week": [
@@ -9895,8 +9895,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 5,
-  "reviews": 59,
-  "checked_at": "2026-11-19T13:30:08.706Z"
+  "reviews": 60,
+  "checked_at": "2026-12-11T21:00:29.480Z"
  },
  "49083d2c-9553-427f-9a18-33b8a700e0ce": {
   "week": [
@@ -9922,8 +9922,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.8,
-  "reviews": 124,
-  "checked_at": "2026-11-19T13:30:08.558Z"
+  "reviews": 125,
+  "checked_at": "2026-12-11T21:00:29.162Z"
  },
  "4225af5d-b353-438e-98d2-dd010a7cfbf0": {
   "week": [
@@ -9951,8 +9951,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.9,
-  "reviews": 1642,
-  "checked_at": "2026-11-19T13:30:08.742Z"
+  "reviews": 1644,
+  "checked_at": "2026-12-11T21:00:29.575Z"
  },
  "1fa15c57-91ab-48bf-bd27-724991022f34": {
   "week": [
@@ -9980,8 +9980,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.8,
-  "reviews": 140,
-  "checked_at": "2026-11-19T13:30:08.602Z"
+  "reviews": 147,
+  "checked_at": "2026-12-11T21:00:29.207Z"
  },
  "75d2c59c-85e4-4b6f-bc33-1a8ea24500e6": {
   "week": [
@@ -10009,8 +10009,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.6,
-  "reviews": 383,
-  "checked_at": "2026-11-19T13:30:08.623Z"
+  "reviews": 412,
+  "checked_at": "2026-12-11T21:00:29.269Z"
  },
  "f39b7170-7014-4334-bfff-b5696de189b4": {
   "week": [
@@ -10038,8 +10038,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.7,
-  "reviews": 503,
-  "checked_at": "2026-11-19T13:30:08.696Z"
+  "reviews": 502,
+  "checked_at": "2026-12-11T21:00:29.432Z"
  },
  "d6caa449-9fbd-41b1-aa72-94c0849d8e2e": {
   "week": [
@@ -10065,8 +10065,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.2,
-  "reviews": 12867,
-  "checked_at": "2026-11-19T13:30:08.666Z"
+  "reviews": 12772,
+  "checked_at": "2026-12-11T21:00:29.382Z"
  },
  "a100f67c-e9a7-4c25-8cf6-c6d89eabcb73": {
   "week": [
@@ -10092,8 +10092,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.2,
-  "reviews": 512,
-  "checked_at": "2026-11-19T13:30:08.738Z"
+  "reviews": 514,
+  "checked_at": "2026-12-11T21:00:29.533Z"
  },
  "250f76a5-7d46-410f-83fa-e0f6738be3e7": {
   "week": [
@@ -10121,8 +10121,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.5,
-  "reviews": 1959,
-  "checked_at": "2026-11-19T13:30:08.755Z"
+  "reviews": 1986,
+  "checked_at": "2026-12-11T21:00:29.615Z"
  },
  "482d8072-d380-4c32-93f1-59b5f15b0219": {
   "week": [
@@ -10178,7 +10178,7 @@
   "status": "OPERATIONAL",
   "rating": 4.3,
   "reviews": 120,
-  "checked_at": "2026-11-19T13:30:08.808Z"
+  "checked_at": "2026-12-11T21:00:29.713Z"
  },
  "804b9631-7c13-4508-89f0-ac8391ce2093": {
   "week": [
@@ -10204,8 +10204,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.9,
-  "reviews": 34,
-  "checked_at": "2026-11-19T13:30:08.799Z"
+  "reviews": 35,
+  "checked_at": "2026-12-11T21:00:29.662Z"
  },
  "cdedc69f-61e3-4f12-870c-7c48a0c4190d": {
   "week": [
@@ -10231,8 +10231,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.9,
-  "reviews": 105,
-  "checked_at": "2026-11-19T13:30:08.868Z"
+  "reviews": 107,
+  "checked_at": "2026-12-11T21:00:29.860Z"
  },
  "cbfc0ed6-9007-4e87-8ce8-6fae3fec35af": {
   "week": [
@@ -10258,8 +10258,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.4,
-  "reviews": 341,
-  "checked_at": "2026-11-19T13:30:08.818Z"
+  "reviews": 344,
+  "checked_at": "2026-12-11T21:00:29.765Z"
  },
  "7459ba53-ee03-4281-b473-8fa8c3621d71": {
   "week": [
@@ -10287,8 +10287,8 @@
   ],
   "status": "OPERATIONAL",
   "rating": 4.4,
-  "reviews": 423,
-  "checked_at": "2026-11-19T13:30:08.856Z"
+  "reviews": 424,
+  "checked_at": "2026-12-11T21:00:29.810Z"
  },
  "63a0f7f5-9cd0-4121-b9d7-38be42672a2e": {
   "week": [
@@ -10315,7 +10315,7 @@
   "status": "OPERATIONAL",
   "rating": 4.8,
   "reviews": 19,
-  "checked_at": "2026-11-19T13:30:08.882Z"
+  "checked_at": "2026-12-11T21:00:29.908Z"
  },
  "8cb5ae2d-425e-4e9e-9abe-46529bc2a1c6": {
   "week": [
