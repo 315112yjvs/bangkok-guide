@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "at": 1796778043359,
-   "title": "12/9天氣 約30府有雷雨含曼谷",
-   "links": [
-    "https://www.matichon.co.th/local/news_6007531",
-    "https://www.thairath.co.th/news/local/2977155",
-    "https://thethaiger.com/hot-news/weather/thailand-weather-today-9-december-2026",
-    "https://www.khaosod.co.th/breaking-news/news_10497796",
-    "https://www.khaosod.co.th/breaking-news/news_10497791"
-   ]
-  },
-  {
-   "at": 1796778043359,
-   "title": "【後續】17礦區污染 12/11緊急會議",
-   "links": [
-    "https://www.matichon.co.th/politics/news_6007471"
-   ]
-  },
-  {
    "at": 1796785259050,
    "title": "大皇宮玉佛寺12/12至20暫停開放",
    "links": [
@@ -709,6 +691,47 @@
    "title": "中國回應協助處理礦區污染",
    "links": [
     "https://www.matichon.co.th/politics/news_6009968"
+   ]
+  },
+  {
+   "at": 1796958051115,
+   "title": "Tomorrowland芭達雅交通與安全提醒",
+   "links": [
+    "https://thethaiger.com/news/pattaya/tomorrowland-taxi-fares-pattaya-backlash",
+    "https://www.thairath.co.th/news/local/2977654",
+    "https://www.thairath.co.th/news/crime/2977644"
+   ]
+  },
+  {
+   "at": 1796958051115,
+   "title": "【後續】曼谷PM2.5橘色 總理回應",
+   "links": [
+    "https://www.matichon.co.th/politics/news_6010274",
+    "https://www.thairath.co.th/news/politic/2977638",
+    "https://www.thairath.co.th/news/local/bangkok/2977632",
+    "https://www.khaosod.co.th/breaking-news/news_10499540",
+    "https://thethaiger.com/news/bangkok/bang-khen-district-records-bangkoks-highest-pm2-5"
+   ]
+  },
+  {
+   "at": 1796958051115,
+   "title": "南部12至15日雨量增加",
+   "links": [
+    "https://www.thairath.co.th/news/local/2977633"
+   ]
+  },
+  {
+   "at": 1796958051115,
+   "title": "芭達雅中天海灘男子入海失蹤",
+   "links": [
+    "https://thethaiger.com/news/pattaya/man-missing-walking-into-sea-jomtien-beach"
+   ]
+  },
+  {
+   "at": 1796958051115,
+   "title": "12/11泰國金價大跌1450銖",
+   "links": [
+    "https://www.khaosod.co.th/breaking-news/news_10499580"
    ]
   }
  ]
