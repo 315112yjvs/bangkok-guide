@@ -1,23 +1,6 @@
 {
  "sent": [
   {
-   "at": 1796864439742,
-   "title": "12/10天氣 曼谷雷雨 冷空氣再來",
-   "links": [
-    "https://www.thairath.co.th/news/local/2977402",
-    "https://www.khaosod.co.th/breaking-news/news_10498889",
-    "https://www.khaosod.co.th/breaking-news/news_10498884",
-    "https://thethaiger.com/hot-news/weather/thailand-weather-today-10-december-2026"
-   ]
-  },
-  {
-   "at": 1796864439742,
-   "title": "【後續】政府限期12/14前處理礦區污染",
-   "links": [
-    "https://www.matichon.co.th/local/news_6008737"
-   ]
-  },
-  {
    "at": 1796871646554,
    "title": "北歐航空開哥本哈根直飛普吉喀比",
    "links": [
@@ -743,6 +726,20 @@
    "title": "Tomorrowland預估3天吸金210億銖",
    "links": [
     "https://www.matichon.co.th/economy/news_6011448"
+   ]
+  },
+  {
+   "at": 1797044437862,
+   "title": "清邁電動公車免費搭到3月",
+   "links": [
+    "https://thethaiger.com/news/chiang-mai/chiang-mai-electric-buses-free-until-march"
+   ]
+  },
+  {
+   "at": 1797044437862,
+   "title": "夜豐頌觀霧山遊客車墜谷",
+   "links": [
+    "https://www.khaosod.co.th/around-thailand/news_10500703"
    ]
   }
  ]
