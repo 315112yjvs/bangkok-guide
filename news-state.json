@@ -1,37 +1,6 @@
 {
  "sent": [
   {
-   "at": 1796950843252,
-   "title": "12/11天氣 31府雷雨含曼谷",
-   "links": [
-    "https://www.matichon.co.th/local/quality-life/news_6010223",
-    "https://www.khaosod.co.th/breaking-news/news_10499515",
-    "https://www.khaosod.co.th/breaking-news/news_10499510",
-    "https://thethaiger.com/hot-news/weather/thailand-weather-today-11-december-2026"
-   ]
-  },
-  {
-   "at": 1796950843252,
-   "title": "曼谷PM2.5續升 邦肯最高",
-   "links": [
-    "https://www.matichon.co.th/local/news_6010230"
-   ]
-  },
-  {
-   "at": 1796950843252,
-   "title": "20多名印度遊客買到假Tomorrowland票",
-   "links": [
-    "https://www.khaosod.co.th/around-thailand/news_10499526"
-   ]
-  },
-  {
-   "at": 1796950843252,
-   "title": "中國回應協助處理礦區污染",
-   "links": [
-    "https://www.matichon.co.th/politics/news_6009968"
-   ]
-  },
-  {
    "at": 1796958051115,
    "title": "Tomorrowland芭達雅交通與安全提醒",
    "links": [
@@ -816,6 +785,28 @@
    "links": [
     "https://www.matichon.co.th/economy/news_6012314",
     "https://www.matichon.co.th/economy/auto/news_6012502"
+   ]
+  },
+  {
+   "at": 1797130850227,
+   "title": "普吉登革熱發生率全泰最高",
+   "links": [
+    "https://thethaiger.com/news/national/phuket-highest-dengue-fever-rate-thailand"
+   ]
+  },
+  {
+   "at": 1797130850227,
+   "title": "12/13曼谷PM2.5回到普通",
+   "links": [
+    "https://www.matichon.co.th/local/news_6012519",
+    "https://www.thairath.co.th/news/local/bangkok/2977990"
+   ]
+  },
+  {
+   "at": 1797130850227,
+   "title": "帕堯廟鑽巨型達良祈福求號碼",
+   "links": [
+    "https://www.khaosod.co.th/lottery/news_10501591"
    ]
   }
  ]
