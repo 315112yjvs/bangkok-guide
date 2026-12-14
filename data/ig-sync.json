@@ -111,5 +111,29 @@
     "location_id": "35977689-b48b-491d-8aa7-f693e34b4db3",
     "name": "Pokémon Center BANGKOK",
     "note": "分類是 shopping（網站目前隱藏），放在待審"
+  },
+  "DgtrZFATBrx": {
+    "at": "2026-12-14T09:00:04.071Z",
+    "posted": "2026-12-09",
+    "title": "如果你也喜歡運河邊的風、喜歡到咖啡廳擼店貓，又想看一棟泰式老宅🌿 這條曼谷運河",
+    "status": "skipped",
+    "name": "",
+    "note": "合輯貼文，介紹好幾個地點，沒有自動處理"
+  },
+  "Dgz47s-RBDb": {
+    "at": "2026-12-14T09:00:04.072Z",
+    "posted": "2026-12-12",
+    "title": "你以為嵩越路，只是文青街嗎？☕ 先看看店門口這些麻袋和紙箱📦 一百多年前，這裡",
+    "status": "skipped",
+    "name": "嵩越路",
+    "note": "沒有具體地點：這篇介紹的是嵩越路（Song Wat Road）整條街區，屬於區域性景點介紹，非單一具體場館，但清單中編號 196（Midsummer Cafe & Roastery SONGWAT）與 270（HONG Songwat）、395（Baan Rim Naam Songwat）等均在此街，街道本身不在清單內，故 match 為 null，type 定為 other。"
+  },
+  "DgkjVdPRWk9": {
+    "at": "2026-12-14T09:00:04.073Z",
+    "posted": "2026-12-06",
+    "title": "你看過泰國電影《初戀那件小事》嗎？🎬 還記得為了暗戀阿亮學長，努力讓自己變漂亮",
+    "status": "linked",
+    "location_id": "34ebe07d-53f7-44cf-a9a4-2bf64c2a8466",
+    "name": "Rabeang Rimnum"
   }
 }
