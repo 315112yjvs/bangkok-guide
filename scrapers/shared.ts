@@ -38,7 +38,7 @@ export async function firecrawlScrape(url: string, opts: { maxAge?: number } = {
   const apiKey = process.env.FIRECRAWL_API_KEY
   if (!apiKey) throw new Error('FIRECRAWL_API_KEY not set')
 
-  const res = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const res = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${apiKey}`,
@@ -63,7 +63,7 @@ export async function firecrawlSearch(
   const apiKey = process.env.FIRECRAWL_API_KEY
   if (!apiKey) throw new Error('FIRECRAWL_API_KEY not set')
 
-  const request = () => fetch('https://api.firecrawl.dev/v1/search', {
+  const request = () => fetch('https://api.firecrawl.dev/v2/search', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${apiKey}`,
@@ -88,7 +88,8 @@ export async function firecrawlSearch(
 
   if (!res.ok) throw new Error(`Firecrawl search error: ${res.status}`)
   const data = await res.json()
-  return (data.data ?? []) as SearchResult[]
+  // v2 的結果放在 data.web（v1 是直接一個陣列；2026-12 v1 已下架回 410）
+  return (data.data?.web ?? []) as SearchResult[]
 }
 
 export function sleep(ms: number) {
