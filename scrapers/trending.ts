@@ -1,4 +1,4 @@
-import { firecrawlSearch, sleep, type SearchResult } from './shared'
+import { firecrawlScrape, firecrawlSearch, sleep, type SearchResult } from './shared'
 import { extractTrendingVenues, type TrendingMention } from './extract'
 import { similarity } from '@/lib/dedup'
 import type { Category, Evidence } from '@/lib/types'
@@ -56,6 +56,8 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
   const seen = new Set<string>()
   const articles: Doc[] = []
   const social: Doc[] = []
+  let failed = 0
+  const total = ARTICLE_QUERIES.length + SOCIAL_QUERIES.length
 
   for (const query of ARTICLE_QUERIES) {
     try {
@@ -64,12 +66,17 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
         if (!r.url || seen.has(r.url)) continue
         // 社群站的內頁抓不到有用內容，交給下面的摘要流程
         if (/tiktok\.com|instagram\.com|facebook\.com|youtube\.com/.test(r.url)) continue
-        const text = (r.markdown ?? '').trim()
+        let text = (r.markdown ?? '').trim()
+        // 轉址結果沒有連同全文回來，另外補抓一次
+        if (text.length < 400) {
+          try { text = (await firecrawlScrape(r.url)).trim() } catch { continue }
+        }
         if (text.length < 400) continue
         seen.add(r.url)
         articles.push({ url: r.url, title: r.title ?? '', text })
       }
     } catch (err) {
+      failed++
       console.error('[trending] article search failed:', query, err)
     }
     await sleep(600)
@@ -86,12 +93,15 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
         social.push({ url: r.url, title: r.title ?? '', text: text.slice(0, 600) })
       }
     } catch (err) {
+      failed++
       console.error('[trending] social search failed:', query, err)
     }
     await sleep(600)
   }
 
-  console.log(`[trending] collected ${articles.length} articles, ${social.length} social posts`)
+  console.log(`[trending] collected ${articles.length} articles, ${social.length} social posts（${failed}/${total} 組搜尋失敗）`)
+  // 全部搜尋都失敗多半是 Firecrawl 出狀況（額度用完、API 改版），要讓後台顯示錯誤，不要回「新增 0 筆」
+  if (failed === total) throw new Error('Firecrawl 搜尋全部失敗，請看終端機的錯誤訊息')
   return { articles, social }
 }
 

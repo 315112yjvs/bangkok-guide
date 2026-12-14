@@ -1736,7 +1736,7 @@ export function AdminPanel() {
         body: JSON.stringify({ customKeywords: keywords.length ? keywords : [], mode }),
       })
       const data = await res.json()
-      setScraperStatus(`完成 — 新增 ${data.added ?? 0} 筆`)
+      setScraperStatus(data.ok === false ? `執行失敗：${data.error ?? res.status}` : `完成 — 新增 ${data.added ?? 0} 筆`)
       loadData()
     } catch {
       setScraperStatus('執行失敗')

@@ -89,7 +89,24 @@ export async function firecrawlSearch(
   if (!res.ok) throw new Error(`Firecrawl search error: ${res.status}`)
   const data = await res.json()
   // v2 的結果放在 data.web（v1 是直接一個陣列；2026-12 v1 已下架回 410）
-  return (data.data?.web ?? []) as SearchResult[]
+  const results = (data.data?.web ?? []) as SearchResult[]
+  // v2 常回 Google 轉址連結（google.com/goto?url=...），內文抓不到、來源網域也全變成 google.com，
+  // 先解成真正的網址；這種結果的 markdown 只是轉址頁，清掉讓呼叫端自己決定要不要補抓
+  await Promise.all(results.map(async (r) => {
+    if (!/^https:\/\/www\.google\.com\/goto\?/.test(r.url ?? '')) return
+    r.url = await resolveGoogleGoto(r.url)
+    r.markdown = undefined
+  }))
+  return results
+}
+
+async function resolveGoogleGoto(url: string): Promise<string> {
+  try {
+    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(8000) })
+    return res.headers.get('location') || url
+  } catch {
+    return url
+  }
 }
 
 export function sleep(ms: number) {

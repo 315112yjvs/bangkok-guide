@@ -203,11 +203,8 @@ export async function runAllScrapers(customKeywords?: string[], mode: ScrapeMode
     }
   } else {
     console.log('Running trending scraper...')
-    try {
-      await runTrending(existing, newItems)
-    } catch (err) {
-      console.error('Trending scraper failed:', err)
-    }
+    // 錯誤往上丟，讓後台看得到（之前吞掉只會顯示「新增 0 筆」，像是沒有熱點）
+    await runTrending(existing, newItems)
   }
 
   if (newItems.length > 0) {
