@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "at": 1797123640274,
-   "title": "12/13天氣 南部大雨 北部轉涼",
-   "links": [
-    "https://www.thairath.co.th/news/local/2977988",
-    "https://www.matichon.co.th/local/news_6012494",
-    "https://thethaiger.com/hot-news/weather/thailand-weather-today-13-december-2026",
-    "https://www.khaosod.co.th/breaking-news/news_10501558"
-   ]
-  },
-  {
-   "at": 1797123640274,
-   "title": "【後續】PM2.5對策 車輛減污1/4上路",
-   "links": [
-    "https://www.matichon.co.th/economy/news_6012314",
-    "https://www.matichon.co.th/economy/auto/news_6012502"
-   ]
-  },
-  {
    "at": 1797130850227,
    "title": "普吉登革熱發生率全泰最高",
    "links": [
@@ -636,6 +618,35 @@
    "title": "紅統府邦薩德宮廷娃娃50年",
    "links": [
     "https://www.thairath.co.th/news/royal/2978213"
+   ]
+  },
+  {
+   "at": 1797303649586,
+   "title": "【後續】12/16全交通系統免費",
+   "links": [
+    "https://www.matichon.co.th/politics/news_6014275",
+    "https://www.khaosod.co.th/politics/news_10503254"
+   ]
+  },
+  {
+   "at": 1797303649586,
+   "title": "OTOP CITY 2026 12/19起登場",
+   "links": [
+    "https://www.matichon.co.th/economy/news_6014281"
+   ]
+  },
+  {
+   "at": 1797303649586,
+   "title": "美國男帶毒進Tomorrowland被捕",
+   "links": [
+    "https://thethaiger.com/news/pattaya/american-held-with-ecstasy-ketamine-and-ghb-at-tomorrowland"
+   ]
+  },
+  {
+   "at": 1797303649586,
+   "title": "奈及利亞男逾期居留超過10年",
+   "links": [
+    "https://thethaiger.com/news/south/nigerian-arrested-10-year-overstay-thailand"
    ]
   }
  ]
