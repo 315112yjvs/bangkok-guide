@@ -349,15 +349,6 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
           </p>
           {zh && <p className="hero-rise hero-rise-2 text-[13px] text-white/70 mt-0.5">Where Bangkok locals actually go.</p>}
 
-          {/* 狀態列：自動帶入 */}
-          <p className="hero-rise hero-rise-2 text-[12px] text-white/80 mt-3 flex flex-wrap gap-x-1.5 lg:justify-center">
-            {home.stats.updated && <span>{zh ? `本週更新於 ${home.stats.updated}` : `Updated ${home.stats.updated}`}</span>}
-            {home.stats.updated && <span aria-hidden>·</span>}
-            <span>{zh ? `已收錄 ${home.stats.total} 個地點` : `${home.stats.total} places`}</span>
-            <span aria-hidden>·</span>
-            <span>{zh ? `${home.stats.filmed} 支影片實拍` : `${home.stats.filmed} filmed on site`}</span>
-          </p>
-
           <div className="hero-rise hero-rise-3 mt-5 flex flex-col sm:flex-row gap-2.5 lg:justify-center">
             <a
               href={weeklyItems.length > 0 ? '#weekly' : '/theme/new'}
