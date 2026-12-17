@@ -6,6 +6,7 @@ import { LanguageToggle } from '@/components/LanguageToggle'
 import { LocationCard } from '@/components/LocationCard'
 import { CATEGORY_META } from '@/lib/collections'
 import { seededShuffle } from '@/lib/shuffle'
+import { visitStatus } from '@/lib/visit'
 import { useShuffleSeed } from '@/hooks/useShuffleSeed'
 import { Icon, MIcon } from '@/components/icons/Icon'
 import type { Location } from '@/lib/types'
@@ -31,7 +32,12 @@ export function CollectionView({ locations, h1Zh, h1En, descZh, descEn, icon, re
   const desc = lang === 'zh' ? descZh : descEn
   // 用分頁種子洗牌：一進站隨機，返回同一頁維持同序（首屏 SSR 維持原序避免 hydration 不一致）
   const seed = useShuffleSeed()
-  const items = useMemo(() => (seed != null && !keepOrder ? seededShuffle(locations, seed) : locations), [locations, seed, keepOrder])
+  const items = useMemo(() => {
+    if (seed == null || keepOrder) return locations
+    // 拍過、去過永遠排前面，各級裡面再洗牌
+    return (['filmed', 'visited', 'collected'] as const).flatMap((v, i) =>
+      seededShuffle(locations.filter((l) => visitStatus(l) === v), seed + i))
+  }, [locations, seed, keepOrder])
 
   return (
     <div className="max-w-md lg:max-w-6xl mx-auto bg-white min-h-screen lg:border-x lg:border-line">

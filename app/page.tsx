@@ -27,11 +27,16 @@ export default function Page() {
   const areas = listAreas(locations)
   const featured = locations.slice(0, 36)
   const home = buildHome(locations)
+  // 首頁只帶分區畫面上的店；完整清單由 /cards.json 在需要時載入
+  const firstIds = new Set([...home.weekly, ...home.filmed, ...home.gems.slice(0, 12), ...home.classics.slice(0, 12)])
+  const initialLocations = locations.filter((l) => firstIds.has(l.id))
+  const counts: Record<string, number> = { all: locations.length }
+  for (const l of locations) counts[l.category] = (counts[l.category] ?? 0) + 1
 
   return (
     <>
       <JsonLd data={siteJsonLd()} />
-      <PublicHomepage locations={locations} home={home} diary={readDiary().slice(0, 6)} />
+      <PublicHomepage initialLocations={initialLocations} home={home} counts={counts} areaNames={areas.map((a) => a.area)} diary={readDiary().slice(0, 6)} />
 
       {/* SEO: server-rendered content + internal links. Visually hidden so the
           app design is untouched, but gives crawlers real text and a link graph

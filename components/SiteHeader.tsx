@@ -11,7 +11,8 @@ import { INSTAGRAM_URL } from '@/lib/site'
 
 // 全站固定頂欄（2026-12-17）：左 Logo，右側 本週話題、一日路線、區域、分類、曼谷日記、聯絡我們、IG。
 // 手機版其他連結收進選單，「聯絡我們」與 IG 留在頂欄看得到。
-export function SiteHeader() {
+// hasWeekly：後台有勾本週（且有理由、沒過期）時，「本週話題」連到首頁本週區；沒有才連話題爆紅清單
+export function SiteHeader({ hasWeekly = false }: { hasWeekly?: boolean }) {
   const pathname = usePathname()
   const { lang, setLang } = useLanguage()
   const zh = lang === 'zh'
@@ -24,7 +25,7 @@ export function SiteHeader() {
   if (pathname?.startsWith('/admin')) return null
 
   const links = [
-    { href: '/theme/new', zh: '本週話題', en: 'This week' },
+    { href: hasWeekly ? '/#weekly' : '/theme/new', zh: '本週話題', en: 'This week' },
     { href: '/guide', zh: '一日路線', en: 'Day routes' },
     { href: '/#areas', zh: '區域', en: 'Areas' },
   ]

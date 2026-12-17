@@ -7,6 +7,12 @@ export function visitStatus(l: Pick<Location, 'social_embed_url' | 'has_video' |
   return 'collected'
 }
 
+const VISIT_RANK: Record<VisitStatus, number> = { filmed: 0, visited: 1, collected: 2 }
+// 排序用：拍過 ＞ 去過 ＞ 收藏待訪
+export function byVisitRank(a: Location, b: Location): number {
+  return VISIT_RANK[visitStatus(a)] - VISIT_RANK[visitStatus(b)]
+}
+
 export const VISIT_META: Record<VisitStatus, { zh: string; en: string }> = {
   filmed: { zh: '曼谷人拍過', en: 'We filmed it' },
   visited: { zh: '曼谷人去過', en: 'We’ve been' },

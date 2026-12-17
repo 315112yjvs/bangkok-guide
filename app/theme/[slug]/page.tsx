@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { byVisitRank } from '@/lib/visit'
 import type { Metadata } from 'next'
 import { readVisibleLocations } from '@/lib/data'
 import { getTheme, THEMES } from '@/lib/themes'
@@ -32,7 +33,7 @@ export default async function ThemePage({ params }: { params: Promise<{ slug: st
 
   const locations = readVisibleLocations()
     .filter(theme.match)
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+    .sort(byVisitRank)
 
   // 交叉連結：其他主題 + 分類
   const related = [

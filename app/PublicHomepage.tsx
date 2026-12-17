@@ -29,7 +29,15 @@ import { resolveTag } from '@/lib/tags'
 import type { HomeData } from '@/lib/home'
 import { photoUrl, photoPosition, FALLBACK_PHOTO } from '@/lib/photo'
 
-type Props = { locations: Location[]; home: HomeData; diary?: DiaryEntry[] }
+// initialLocations：首頁分區用得到的店（約 40 間）。完整清單（搜尋、分類、地圖、展開全部用）
+// 等使用者真的要用時才從 /cards.json 載入，首頁 HTML 不用一次帶 500 多間店的資料
+type Props = {
+  initialLocations: Location[]
+  home: HomeData
+  counts: Partial<Record<Category | 'all', number>>
+  areaNames: string[]
+  diary?: DiaryEntry[]
+}
 
 const TAG_META: Record<LocationTag, { emoji: string; zh: string; en: string; color: string }> = {
   trending:    { emoji: '🔥', zh: '話題爆紅', en: 'Trending Now',    color: 'from-orange-600 to-amber-500' },
@@ -50,12 +58,27 @@ const byNewestFeatured = (items: Location[]) =>
 const GRID_PAGE = 30
 // 首頁在地私藏、經典必訪先顯示幾個，其餘折疊
 const FOLD_LIMIT = 12
+// 每按一次「再看」多顯示幾個
+const FOLD_STEP = 24
 
 type SpecialFilter = 'all' | 'nearby' | 'saved' | 'featured'
 
 const AREA_LIMIT = 8
 
-export function PublicHomepage({ locations, home, diary = [] }: Props) {
+export function PublicHomepage({ initialLocations, home, counts, areaNames, diary = [] }: Props) {
+  const [fullLocations, setFullLocations] = useState<Location[] | null>(null)
+  const fullRequested = useRef(false)
+  const [fullError, setFullError] = useState(false)
+  function loadFull() {
+    if (fullRequested.current) return
+    fullRequested.current = true
+    setFullError(false)
+    fetch('/cards.json')
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
+      .then((data: Location[]) => setFullLocations(data))
+      .catch(() => { fullRequested.current = false; setFullError(true) })
+  }
+  const locations = fullLocations ?? initialLocations
   const { lang } = useLanguage()
   const zh = lang === 'zh'
   const [activeCategory, setActiveCategory] = useState<HomeTab>('all')
@@ -98,7 +121,7 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
   // 只看現在有開的店（沒有營業時間資料的店無法判斷，開啟時不列出）
   const [openNow, setOpenNow] = useState(false)
   const minute = useBangkokMinute()
-  const [sortBy, setSortBy] = useState<'default' | 'rating' | 'distance'>('default')
+  const [sortBy, setSortBy] = useState<'default' | 'distance'>('default')
   const searchRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -210,32 +233,22 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
     return base
   }, [locations, activeCategory, activeTag, activeArea, specialFilter, query, userLocation, landmark, savedIds, openNow, minute])
 
-  const areas = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const loc of locations) {
-      const a = getArea(loc)
-      if (a !== 'Bangkok') counts.set(a, (counts.get(a) ?? 0) + 1)
-    }
-    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map(([a]) => a)
-  }, [locations])
-
-  const categoryCounts = useMemo(() => {
-    const counts: Partial<Record<Category | 'all', number>> = { all: locations.length }
-    for (const loc of locations) {
-      counts[loc.category] = (counts[loc.category] ?? 0) + 1
-    }
-    return counts
-  }, [locations])
+  // 區域篩選列與分類頁籤的數字由伺服器算好（完整清單還沒載入時也正確）
+  const areas = areaNames
+  const categoryCounts = counts
 
   // 拜拜只有十幾間，不拆成四個分區，直接列成一整個網格
   // 沒有任何篩選時顯示「編輯台」分區；選了分類、標籤、區域或搜尋就改成網格結果
   const showSections = specialFilter === 'all' && activeTag === 'all' && activeArea === 'all' && !query && !openNow && activeCategory === 'all'
+  // 離開編輯台（搜尋、篩選、分類、一日路線頁籤）或打開地圖，就載入完整清單
+  const needFull = !showSections || mapEverOpened
+  useEffect(() => { if (needFull) loadFull() }, [needFull]) // eslint-disable-line react-hooks/exhaustive-deps
+  const fullLoading = needFull && !fullLocations
   // 一日路線頁籤：列路線卡片（有輸入搜尋字時改回一般搜尋結果）
   const showRoutes = activeCategory === 'routes' && !query
 
   // 篩選結果的排序：預設順序（附近模式已由近到遠）、評分高到低、距離近到遠（要有定位或地標才有）
   const gridItems = useMemo(() => {
-    if (sortBy === 'rating') return [...filtered].sort((a, b) => b.rating - a.rating)
     if (sortBy === 'distance' && nearbyAnchor) {
       return [...filtered].sort((a, b) =>
         haversineKm(nearbyAnchor.lat, nearbyAnchor.lng, a.lat, a.lng) - haversineKm(nearbyAnchor.lat, nearbyAnchor.lng, b.lat, b.lng))
@@ -250,8 +263,6 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
   const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((l): l is Location => !!l)
   const weeklyItems = pick(home.weekly)
   const filmedItems = pick(home.filmed)
-  const gemItems = pick(home.gems)
-  const classicItems = pick(home.classics)
 
   // 分區標題：語意化 h2，旁邊可帶小字（更新日期等）
   const sectionHead = (title: string, sub?: string, aside?: React.ReactNode) => (
@@ -283,37 +294,46 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
     </DragScroll>
   )
 
-  // 私藏、經典：網格先顯示 FOLD_LIMIT 個，其餘折疊，按「查看全部」在原地展開、「收起」收回
-  const [unfolded, setUnfolded] = useState<Record<string, boolean>>({})
-  const foldSection = (id: string, title: string, sub: string, items: Location[]) => {
-    if (items.length === 0) return null
-    const open = !!unfolded[id]
-    const shown = open ? items : items.slice(0, FOLD_LIMIT)
+  // 私藏、經典：網格先顯示 FOLD_LIMIT 個，按「再看 24 個」逐批展開；展開後標題旁和底部都有「收起」
+  const [foldShown, setFoldShown] = useState<Record<string, number>>({})
+  const foldSection = (id: string, title: string, sub: string, ids: string[]) => {
+    if (ids.length === 0) return null
+    const n = foldShown[id] ?? FOLD_LIMIT
+    const items = pick(ids.slice(0, n))
+    const waiting = items.length < Math.min(n, ids.length) // 完整清單還在載入
+    const expanded = n > FOLD_LIMIT
+    const collapse = () => {
+      setFoldShown((f) => ({ ...f, [id]: FOLD_LIMIT }))
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    const more = () => { loadFull(); setFoldShown((f) => ({ ...f, [id]: n + FOLD_STEP })) }
+    const btn = 'inline-flex items-center gap-1.5 text-[13px] font-bold text-ink bg-white border border-line rounded-full px-5 py-2.5 hover:border-ink/40 transition-colors'
     return (
       <section id={id} className={sectionCls}>
-        {sectionHead(title, sub)}
+        {sectionHead(title, sub, expanded ? (
+          <button onClick={collapse} className="shrink-0 text-[12px] font-bold text-brand hover:underline underline-offset-4">{zh ? '收起' : 'Show less'}</button>
+        ) : null)}
         <div className="px-4 lg:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {shown.map((loc, i) => (
+          {items.map((loc, i) => (
             <Reveal key={loc.id} delay={i < FOLD_LIMIT ? (i % 6) * 50 : 0}>
               <LocationCard location={loc} lang={lang} saved={savedIds.has(loc.id)} onToggleSave={handleToggleSave} compact />
             </Reveal>
           ))}
         </div>
-        {items.length > FOLD_LIMIT && (
-          <div className="flex justify-center mt-5 px-4">
-            <button
-              onClick={() => {
-                setUnfolded((u) => ({ ...u, [id]: !open }))
-                if (open) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }}
-              aria-expanded={open}
-              className="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink bg-white border border-line rounded-full px-6 py-2.5 hover:border-ink/40 transition-colors"
-            >
-              {open ? (zh ? '收起' : 'Show less') : (zh ? `查看全部 ${items.length} 個` : `See all ${items.length}`)}
-              <Icon name="chevron-down" size={14} className={open ? 'rotate-180' : ''} />
+        {waiting && <p className="text-center text-[13px] text-muted mt-4">{fullError ? (zh ? '載入失敗' : 'Failed to load') : (zh ? '載入中…' : 'Loading…')}</p>}
+        <div className="flex flex-wrap justify-center gap-2 mt-5 px-4">
+          {n < ids.length && (
+            <button onClick={more} className={btn}>
+              {zh ? `再看 ${Math.min(FOLD_STEP, ids.length - n)} 個（還有 ${ids.length - n} 個）` : `Show ${Math.min(FOLD_STEP, ids.length - n)} more (${ids.length - n} left)`}
+              <Icon name="chevron-down" size={14} />
             </button>
-          </div>
-        )}
+          )}
+          {expanded && (
+            <button onClick={collapse} className={btn}>
+              {zh ? '收起' : 'Show less'} <Icon name="chevron-up" size={14} />
+            </button>
+          )}
+        </div>
       </section>
     )
   }
@@ -371,6 +391,7 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
               className="flex-1 text-[15px] text-left outline-none text-ink placeholder:text-muted bg-transparent"
               placeholder={strings[lang].searchPlaceholder as string}
               aria-label={zh ? '搜尋地點' : 'Search places'}
+              onFocus={loadFull}
               value={query}
               onChange={(e) => {
                 const v = e.target.value
@@ -605,7 +626,7 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
             {filmedItems.length > 0 && (
               <section id="filmed" className={sectionCls}>
                 {sectionHead(zh ? '曼谷人拍過' : 'We filmed these', zh ? '親自去拍了影片的店，點進去看影片和怎麼去' : 'Places we visited and filmed ourselves')}
-                {cardRow(filmedItems, { videoDate: true })}
+                {cardRow(filmedItems, { videoDate: true, cols: 6 })}
                 {moreLink('/ig', zh ? '看全部影片' : 'All our videos')}
               </section>
             )}
@@ -651,8 +672,8 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
             )}
 
             {/* 5. 在地私藏、經典必訪：先列 12 個（拍過、去過排前面），其餘按「查看全部」展開 */}
-            {foldSection('hidden-gems', zh ? '在地私藏' : 'Hidden gems', zh ? '在地人才知道的地方' : "Locals' best-kept secrets", gemItems)}
-            {foldSection('classics', zh ? '經典必訪' : 'Must visit', zh ? '經典不敗，值得回訪' : 'Timeless picks, always worth it', classicItems)}
+            {foldSection('hidden-gems', zh ? '在地私藏' : 'Hidden gems', zh ? '在地人才知道的地方' : "Locals' best-kept secrets", home.gems)}
+            {foldSection('classics', zh ? '經典必訪' : 'Must visit', zh ? '經典不敗，值得回訪' : 'Timeless picks, always worth it', home.classics)}
 
             {/* 曼谷日記：有文章才顯示 */}
             {diary.length > 0 && (
@@ -706,14 +727,22 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
           </div>
         )}
 
-        {showRoutes && (
+        {showRoutes && !fullLoading && (
           <section className="px-4 pt-4 pb-10 lg:max-w-5xl lg:mx-auto">
             <RouteList lang={lang} locations={locations} />
           </section>
         )}
 
         {/* Filtered / search view */}
-        {!showSections && !showRoutes && (
+        {!showSections && fullLoading && (
+          <div className="py-20 text-center text-[13px] text-muted" aria-live="polite">
+            {fullError
+              ? <button onClick={loadFull} className="font-bold text-brand underline underline-offset-4">{zh ? '載入失敗，點這裡重試' : 'Failed to load. Tap to retry'}</button>
+              : (zh ? '載入中…' : 'Loading…')}
+          </div>
+        )}
+
+        {!showSections && !showRoutes && !fullLoading && (
           <section className="px-4 pt-4 pb-10">
             {filtered.length > 0 ? (
               <>
@@ -730,7 +759,6 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
                       className="bg-white border border-line rounded-lg px-2 py-1.5 text-[13px] text-ink outline-none focus:border-ink/40"
                     >
                       <option value="default">{lang === 'zh' ? '預設排序' : 'Default'}</option>
-                      <option value="rating">{lang === 'zh' ? '評分高到低' : 'Top rated'}</option>
                       {nearbyAnchor && <option value="distance">{lang === 'zh' ? '距離近到遠' : 'Nearest'}</option>}
                     </select>
                   </label>

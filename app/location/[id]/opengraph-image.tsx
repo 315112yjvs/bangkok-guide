@@ -48,7 +48,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const photo = loc ? await loadPhoto(loc) : null
 
   const name = loc?.name_zh || loc?.name_en || '曼谷人'
-  const rating = loc?.rating
   const tag = loc ? TAG_META[resolveTag(loc)] : null
   const catLabel = loc ? CAT_LABEL[loc.category] ?? '' : ''
 
@@ -122,9 +121,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             {name}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: 26 }}>
-            {rating ? (
-              <div style={{ display: 'flex', color: '#fbbf24', fontSize: 40 }}>★ {rating.toFixed(1)}</div>
-            ) : null}
             {catLabel ? (
               <div style={{ display: 'flex', color: 'rgba(255,255,255,0.85)', fontSize: 36 }}>{catLabel}</div>
             ) : null}

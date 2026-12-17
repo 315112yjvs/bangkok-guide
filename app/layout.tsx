@@ -3,6 +3,8 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { RegisterSW } from '@/components/RegisterSW'
 import { SiteHeader } from '@/components/SiteHeader'
+import { readLocations } from '@/lib/data'
+import { isWeekly } from '@/lib/visit'
 import './globals.css'
 
 export const viewport: Viewport = {
@@ -13,6 +15,8 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.bkk-local.com'),
   title: '曼谷人 | BKK LOCAL',
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: '曼谷人' },
+  // 新版瀏覽器用的主畫面 App 設定（apple-mobile-web-app-capable 已被標成過時）
+  other: { 'mobile-web-app-capable': 'yes' },
   description: '曼谷人自己會去的地方：住在曼谷的人挑好的美食、咖啡廳、拜拜與一日路線',
   icons: {
     icon: [{ url: '/logo-circle.png?v=3', type: 'image/png', sizes: '512x512' }],
@@ -46,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body className="bg-paper min-h-screen"><SiteHeader />{children}<Analytics /><SpeedInsights /><RegisterSW /></body>
+      <body className="bg-paper min-h-screen"><SiteHeader hasWeekly={readLocations().some((l) => isWeekly(l))} />{children}<Analytics /><SpeedInsights /><RegisterSW /></body>
     </html>
   )
 }

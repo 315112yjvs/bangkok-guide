@@ -53,7 +53,7 @@ type Props = {
 }
 
 // 全站統一卡片（2026-12-17 改版）：照片 4:3＋到訪標籤＋地點名＋曼谷人一句話＋「區域 · 車站 · 價位」小字。
-// Google 評分縮成最小字、不顯示評論數：個人判斷要比評分顯眼。
+// 不顯示 Google 評分與評論數：看的是曼谷人自己的判斷。
 export function LocationCard({ location, lang, distanceKm, saved: savedProp = false, onToggleSave, compact = false, videoCover = false, weekly = false, showVideoDate = false }: Props) {
   const router = useRouter()
   const minute = useBangkokMinute()
@@ -198,10 +198,7 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
 
         {/* Footer：區域 · 車站 · 價位 ＋ 收藏、導航 */}
         {meta.length > 0 && <p className="text-[11px] text-muted leading-snug mt-auto">{meta.join(' · ')}</p>}
-        <div className={`flex items-center justify-between gap-1 ${meta.length > 0 ? '' : 'mt-auto'}`}>
-          <p className="min-w-0 text-[9px] text-gray-400">
-            {location.rating > 0 && location.category !== 'temple' ? `Google ${location.rating.toFixed(1)}` : ''}
-          </p>
+        <div className={`flex items-center justify-end gap-1 ${meta.length > 0 ? '' : 'mt-auto'}`}>
           <div className="flex items-center shrink-0">
             <button
               onClick={toggleSave}

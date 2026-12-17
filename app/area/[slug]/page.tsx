@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect } from 'next/navigation'
+import { byVisitRank } from '@/lib/visit'
 import type { Metadata } from 'next'
 import { readVisibleLocations } from '@/lib/data'
 import { listAreas, slugToArea, areaToSlug } from '@/lib/collections'
@@ -40,7 +41,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
 
   const locations = all
     .filter((l) => getArea(l) === area)
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+    .sort(byVisitRank)
 
   return (
     <>

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { byVisitRank } from '@/lib/visit'
 import type { Metadata } from 'next'
 import { readVisibleLocations } from '@/lib/data'
 import { CATEGORY_META, CATEGORY_SLUGS, listAreas } from '@/lib/collections'
@@ -32,7 +33,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const all = readVisibleLocations()
   const locations = all
     .filter((l) => l.category === slug)
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+    .sort(byVisitRank)
 
   // 交叉連結：熱門區域（前 6）
   const related = listAreas(all)

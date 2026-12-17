@@ -131,7 +131,7 @@ function MapContent({ locations, lang, userLoc, nearbyMode }: {
               <p className="font-bold text-sm text-ink mb-0.5 group-hover:underline">
                 {lang === 'zh' ? selected.name_zh : selected.name_en}
               </p>
-              <p className="text-xs text-gray-500 mb-1.5">★ {selected.rating.toFixed(1)}</p>
+              <div className="mb-1.5" />
               <span className="inline-block text-xs font-bold text-white bg-ink rounded-full px-3 py-1 mb-2">
                 {strings[lang].viewDetail as string} →
               </span>

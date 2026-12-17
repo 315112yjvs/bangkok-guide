@@ -339,12 +339,6 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
           )}
 
           <div className="flex items-center gap-3 mb-5 pb-5 border-b border-line">
-            <span className="inline-flex items-center gap-1 text-base font-bold text-ink"><Icon name="star" size={15} fill="currentColor" className="text-amber-500" /> {location.rating.toFixed(1)}</span>
-            {location.reviews ? (
-              <span className="text-sm text-muted -ml-1.5">
-                {lang === 'zh' ? `${location.reviews.toLocaleString('en-US')} 則評論` : `${location.reviews.toLocaleString('en-US')} reviews`}
-              </span>
-            ) : null}
             {location.price_range > 0 && location.category !== 'temple' && (
               <span className="text-sm text-muted">{'฿'.repeat(location.price_range)}</span>
             )}
