@@ -3,7 +3,7 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useLanguage } from '@/hooks/useLanguage'
 import { strings } from '@/lib/i18n'
-import { SiteFooter } from '@/components/SiteFooter'
+import { SiteFooter, CONTACT_URL } from '@/components/SiteFooter'
 import { CategoryTabs, type HomeTab } from '@/components/CategoryTabs'
 import { RouteList } from '@/components/RouteList'
 import { isHiddenCategory, INSTAGRAM_URL, INSTAGRAM_HANDLE, COLLAB_EMAIL } from '@/lib/site'
@@ -671,7 +671,7 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
               </div>
             )}
 
-            {/* 6. 關於＋合作（頁尾上方） */}
+            {/* 6. 關於＋聯絡我們（頁尾上方） */}
             <section id="about" className={`${sectionCls} px-4 lg:px-6 pb-6`}>
               <div className="grid gap-4 lg:grid-cols-2">
                 <div>
@@ -686,12 +686,12 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
                   </a>
                 </div>
                 <div className="rounded-lg border border-brand/30 bg-brand-soft p-5">
-                  <p className="text-[18px] font-bold text-ink">品牌合作・ติดต่องาน・Collab</p>
+                  <p className="text-[18px] font-bold text-ink">{zh ? '聯絡我們' : 'Contact'}</p>
                   <p className="text-[13px] text-ink/75 mt-1.5 leading-relaxed">
-                    {zh ? '店家、品牌實拍影片與網站收錄，歡迎來信。' : 'Filmed features and listings for venues and brands.'}
+                    {zh ? '有任何問題或想法，歡迎來信或 IG 私訊。' : 'Questions or ideas? Email us or send a DM.'}
                   </p>
                   <a href={`mailto:${COLLAB_EMAIL}`} className="block mt-3 text-[15px] font-bold text-brand break-all hover:underline underline-offset-4">{COLLAB_EMAIL}</a>
-                  <Link href="/collab" className="inline-block mt-1.5 text-[13px] text-brand hover:underline underline-offset-4">{zh ? '看合作方式' : 'How we work'} →</Link>
+                  <a href={CONTACT_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1 mt-1.5 text-[13px] text-brand hover:underline underline-offset-4"><Icon name="instagram" size={13} /> {zh ? 'IG 私訊' : 'Send a DM'}</a>
                 </div>
               </div>
             </section>

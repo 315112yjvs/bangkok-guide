@@ -9,8 +9,8 @@ import { Icon, MIcon } from './icons/Icon'
 import { CATEGORY_META } from '@/lib/collections'
 import { INSTAGRAM_URL } from '@/lib/site'
 
-// 全站固定頂欄（2026-12-17）：左 Logo，右側 本週話題、一日路線、區域、分類、曼谷日記、合作、IG。
-// 手機版其他連結收進選單，「合作」與 IG 留在頂欄看得到。
+// 全站固定頂欄（2026-12-17）：左 Logo，右側 本週話題、一日路線、區域、分類、曼谷日記、聯絡我們、IG。
+// 手機版其他連結收進選單，「聯絡我們」與 IG 留在頂欄看得到。
 export function SiteHeader() {
   const pathname = usePathname()
   const { lang, setLang } = useLanguage()
@@ -69,10 +69,10 @@ export function SiteHeader() {
           <Link href="/diary" className={navCls}>{zh ? '曼谷日記' : 'Diary'}</Link>
         </nav>
 
-        {/* 合作、IG：手機也留在頂欄 */}
+        {/* 聯絡我們、IG：手機也留在頂欄 */}
         <div className="flex items-center gap-1 ml-auto lg:ml-3 shrink-0">
-          <Link href="/collab" className="text-[12px] font-bold text-white bg-brand hover:bg-brand-dark rounded-full px-3 py-1.5 transition-colors">
-            {zh ? '合作' : 'Collab'}
+          <Link href="/contact" className="text-[12px] font-bold text-white bg-brand hover:bg-brand-dark rounded-full px-3 py-1.5 transition-colors">
+            {zh ? '聯絡我們' : 'Contact'}
           </Link>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label="Instagram @bkklocal555" className="w-9 h-9 flex items-center justify-center text-ink hover:text-brand transition-colors">
             <Icon name="instagram" size={19} />

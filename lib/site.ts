@@ -15,8 +15,6 @@ export const isListed = (l: { category: string; featured?: boolean }) => !isHidd
 export const INSTAGRAM_HANDLE = 'bkklocal555'
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`
 
-// 合作信箱：首頁合作卡、/collab 頁、頁尾都用這裡
+// 聯絡信箱：首頁聯絡卡、/contact 頁、頁尾都用這裡
 export const COLLAB_EMAIL = 'bkklocal555@gmail.com'
 
-// /collab 數據區的 IG 追蹤數：只放真實數字（含查詢日期），沒填就不顯示這一格，不要估
-export const IG_FOLLOWERS: { count: number; asOf: string } | null = null
