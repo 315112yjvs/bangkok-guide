@@ -605,7 +605,7 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
                   undefined,
                   home.stats.updated ? <span className="shrink-0 text-[12px] text-muted">{zh ? `更新於 ${home.stats.updated}` : `Updated ${home.stats.updated}`}</span> : null,
                 )}
-                {cardRow(weeklyItems, { weekly: true })}
+                {cardRow(weeklyItems, { weekly: true, cols: 6 })}
                 {moreLink('/theme/new', zh ? '看全部話題' : 'All trending spots')}
               </section>
             )}
