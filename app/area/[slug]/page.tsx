@@ -1,8 +1,8 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { readVisibleLocations } from '@/lib/data'
-import { listAreas, slugToArea } from '@/lib/collections'
-import { getArea } from '@/lib/area'
+import { listAreas, slugToArea, areaToSlug } from '@/lib/collections'
+import { getArea, AREA_ALIAS } from '@/lib/area'
 import { CollectionView } from '@/components/CollectionView'
 import { JsonLd } from '@/components/JsonLd'
 import { itemListJsonLd } from '@/lib/jsonLd'
@@ -31,7 +31,12 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const all = readVisibleLocations()
   const area = slugToArea(slug, all)
-  if (!area) notFound()
+  if (!area) {
+    // 行政區名改成街區名後，舊網址轉到新的街區頁
+    const alias = Object.entries(AREA_ALIAS).find(([from]) => areaToSlug(from) === slug.toLowerCase())
+    if (alias) permanentRedirect(`/area/${areaToSlug(alias[1])}`)
+    notFound()
+  }
 
   const locations = all
     .filter((l) => getArea(l) === area)

@@ -5,16 +5,16 @@ import { useRouter } from 'next/navigation'
 import { navigateWithPhoto } from '@/lib/viewTransition'
 import { useState, useRef, useEffect } from 'react'
 import { IconPin } from './icons/CategoryIcons'
-import type { Location, Source, LocationTag } from '@/lib/types'
+import type { Location, Source } from '@/lib/types'
 import type { Lang } from '@/lib/i18n'
 import { strings } from '@/lib/i18n'
 import { buildMapsUrl } from '@/lib/maps'
 import { photoUrl, photoPosition, FALLBACK_PHOTO } from '@/lib/photo'
-import { TAG_ICON } from './icons/TagIcons'
 import { Icon, MIcon } from './icons/Icon'
 import { openStatus, openStatusText, openStatusClass } from '@/lib/openStatus'
 import { useBangkokMinute } from '@/lib/useBangkokMinute'
-import { resolveTag } from '@/lib/tags'
+import { visitStatus, VISIT_META, firstSentence, shortDate, isExpired } from '@/lib/visit'
+import { getArea } from '@/lib/area'
 
 // Inline SVG icons for source badges (no emoji)
 const SOURCE_SVG: Record<Source, string> = {
@@ -37,20 +37,24 @@ const SOURCE_BADGE: Record<Source, { label: keyof typeof strings.zh; color: stri
   manual:     { label: 'sourceManual',    color: 'bg-amber-500' },
 }
 
-const TAG_BADGE: Record<LocationTag, { emoji: string; zh: string; en: string; color: string }> = {
-  trending:    { emoji: '🔥', zh: '話題爆紅', en: 'Trending',   color: 'bg-orange-500' },
-  hidden_gem:  { emoji: '🗺', zh: '在地私藏', en: 'Hidden Gem', color: 'bg-emerald-600' },
-  evergreen:   { emoji: '📌', zh: '經典必訪', en: 'Must Visit', color: 'bg-sky-500' },
-}
 
 
 // videoCover：「曼谷人帶你去」用站主影片封面當卡片照片；其他地方維持店家原本的照片
 // 卡片照片的尺寸提示（Vercel 依此縮圖）。地點頁轉場墊底的小圖用同一組，才會用到瀏覽器裡卡片那張快取
 export const CARD_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px'
 
-type Props = { location: Location; lang: Lang; distanceKm?: number; saved?: boolean; onToggleSave?: (id: string) => void; compact?: boolean; hideTag?: boolean; videoCover?: boolean }
+type Props = {
+  location: Location; lang: Lang; distanceKm?: number; saved?: boolean; onToggleSave?: (id: string) => void
+  compact?: boolean
+  hideTag?: boolean        // 舊參數，保留相容（卡片已不顯示話題/私藏/經典標籤，改顯示到訪三級）
+  videoCover?: boolean
+  weekly?: boolean         // 首頁本週區：多顯示一行「為什麼這週紅」
+  showVideoDate?: boolean  // 首頁拍過區：到訪標籤後面帶影片發布日期
+}
 
-export function LocationCard({ location, lang, distanceKm, saved: savedProp = false, onToggleSave, compact = false, hideTag = false, videoCover = false }: Props) {
+// 全站統一卡片（2026-12-17 改版）：照片 4:3＋到訪標籤＋地點名＋曼谷人一句話＋「區域 · 車站 · 價位」小字。
+// Google 評分縮成最小字、不顯示評論數：個人判斷要比評分顯眼。
+export function LocationCard({ location, lang, distanceKm, saved: savedProp = false, onToggleSave, compact = false, videoCover = false, weekly = false, showVideoDate = false }: Props) {
   const router = useRouter()
   const minute = useBangkokMinute()
   const status = location.hours && minute !== null ? openStatus(location.hours, minute) : null
@@ -78,21 +82,21 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
     } catch { /* ignore */ }
   }
 
-  const badge = SOURCE_BADGE[location.source]
-  const name = lang === 'zh' ? location.name_zh : location.name_en
-  // Strip "必點：..." prefix from description since highlights shown separately as pills
-  const rawDesc = lang === 'zh' ? location.description_zh : location.description_en
-  const desc = rawDesc?.replace(/^必點：[^。]*。\s*/, '') || rawDesc
+  const zh = lang === 'zh'
+  const name = zh ? location.name_zh : location.name_en
+  // 曼谷人一句話：伺服器算好的 card_line（verdict 優先，否則介紹第一句）；沒有就當場取第一句
+  const line = zh
+    ? (location.card_line_zh ?? (location.verdict?.trim() || firstSentence(location.description_zh, 'zh')))
+    : (location.card_line_en ?? firstSentence(location.description_en, 'en'))
 
-  const tag = resolveTag(location)
-  const tagMeta = TAG_BADGE[tag]
-  const TagIcon = TAG_ICON[tag]
-
+  const visit = visitStatus(location)
+  const visitMeta = VISIT_META[visit]
+  const area = getArea(location)
+  const expiry = location.expiry_date && !isExpired(location) ? shortDate(location.expiry_date) : null
 
   const mapsUrl = buildMapsUrl(location)
 
   // 照片走 /api/photo 代理（CDN 快取、不外露 key）；載入失敗時換預設圖避免破圖
-  // 卡片最寬約 330px，抓 480 就夠（原本抓 800，流量多一倍以上）
   const cover = (videoCover && location.video_cover) || location.photos[0]
   const photo = photoUrl(cover, 480)
   const [imgSrc, setImgSrc] = useState(photo)
@@ -108,7 +112,7 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
   }
 
   // 只在卡片接近可視範圍時才掛上圖片。瀏覽器原生的 lazy loading 對「橫向滑動、但垂直位置在畫面內」
-  // 的卡片無效，首頁四個分區會一次抓 60 張圖（實測首次載入 5.4MB）。
+  // 的卡片無效，首頁分區會一次抓很多張圖。
   const photoBox = useRef<HTMLDivElement>(null)
   const [nearView, setNearView] = useState(false)
   useEffect(() => {
@@ -121,8 +125,17 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
     return () => io.disconnect()
   }, [])
 
-  const visibleHighlights = (location.highlights ?? []).slice(0, 2)
-  const extraHighlights = (location.highlights?.length ?? 0) - 2
+  // 第二行小字：區域 · 最近車站 · 價位（距離模式時距離放最前面）
+  const meta = [
+    distanceKm !== undefined ? (distanceKm < 1 ? `${Math.round(distanceKm * 1000)}m` : `${distanceKm.toFixed(1)}km`) : null,
+    area !== 'Bangkok' ? area : null,
+    location.station ?? null,
+    location.price_range > 0 && location.category !== 'temple' ? '฿'.repeat(location.price_range) : null,
+  ].filter(Boolean) as string[]
+
+  const visitClass = visit === 'filmed'
+    ? 'bg-ink/80 text-white'
+    : visit === 'visited' ? 'bg-white text-brand' : 'bg-white/90 text-muted'
 
   return (
     <div className="card-press group relative flex flex-col h-full bg-white rounded-lg overflow-hidden border border-line hover:border-ink/30">
@@ -139,8 +152,8 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
           navigateWithPhoto(router, `/location/${location.slug ?? location.id}`, photoBox.current)
         }}
       />
-      {/* Photo */}
-      <div ref={photoBox} className="relative h-36 w-full shrink-0 overflow-hidden bg-paper">
+      {/* Photo 4:3 */}
+      <div ref={photoBox} className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-paper">
         {nearView && <Image
           src={imgSrc}
           alt={name}
@@ -150,73 +163,49 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
           sizes={CARD_SIZES}
           onError={handleImgError}
         />}
-        {/* Tag label：四種標籤都顯示。以前「經典必訪」不顯示，同一排卡片有的有標籤有的沒有，看起來像漏了 */}
-        {!hideTag && location.category !== 'temple' && (
-          <span className="absolute top-2 left-2 inline-flex items-center gap-1 text-[10px] font-bold bg-white text-ink px-1.5 py-0.5 rounded-sm">
-            <TagIcon size={11} className="shrink-0 text-brand" /> {lang === 'zh' ? tagMeta.zh : tagMeta.en}
-          </span>
-        )}
-        {/* 站主拍過影片的店 */}
-        {location.has_video && (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-[10px] font-bold bg-black/65 text-white px-1.5 py-0.5 rounded-sm">
-            <Icon name="play" size={9} fill="currentColor" strokeWidth={0} /> {lang === 'zh' ? '曼谷人拍過' : 'Our video'}
+        {/* 到訪標籤三級：拍過／去過／收藏待訪 */}
+        <span className={`absolute top-2 left-2 inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${visitClass}`}>
+          {visit === 'filmed' && <Icon name="play" size={9} fill="currentColor" strokeWidth={0} />}
+          {visit === 'visited' && <Icon name="check" size={10} />}
+          {zh ? visitMeta.zh : visitMeta.en}
+          {showVideoDate && visit === 'filmed' && location.featured_at && <span className="font-normal opacity-80">· {shortDate(location.featured_at)}</span>}
+        </span>
+        {/* 快閃、展覽：右上角標截止日 */}
+        {expiry && (
+          <span className="absolute top-2 right-2 text-[10px] font-bold bg-brand text-white px-1.5 py-0.5 rounded-sm">
+            {zh ? `到 ${expiry}` : `Until ${expiry}`}
           </span>
         )}
       </div>
 
       <div className="p-2.5 flex flex-col flex-1">
-        {/* Name row */}
-        <div className="flex items-start justify-between gap-1 mb-0.5">
-          <div className="flex items-center gap-1 flex-1 min-w-0">
-            <h3 className="text-[14px] font-bold text-ink leading-tight line-clamp-1 flex-1">{name}</h3>
-          </div>
-        </div>
+        <h3 className="text-[14px] font-bold text-ink leading-tight line-clamp-1 mb-1">{name}</h3>
 
-        {/* Description */}
-        <p className="text-[11px] text-muted mb-1 line-clamp-1">{desc}</p>
+        {/* 本週區：為什麼這週紅 */}
+        {weekly && location.weekly_reason && (
+          <p className="text-[11px] font-bold text-brand leading-snug mb-1">{location.weekly_reason}</p>
+        )}
 
-        {/* 現在有沒有開。高度固定保留，時間算出來之前不會讓卡片跳動 */}
+        {/* 曼谷人一句話：整句顯示，不在句子中間截斷 */}
+        {line && <p className="text-[12px] text-ink/75 leading-snug mb-1.5">{line}</p>}
+
+        {/* 現在有沒有開 */}
         {location.hours && (
           <p className={`text-[10px] font-bold h-[15px] mb-1 line-clamp-1 ${status ? openStatusClass(status) : ''}`}>
             {status ? openStatusText(status, lang) : ''}
           </p>
         )}
 
-        {/* Highlights */}
-        {visibleHighlights.length > 0 && (
-          <div className="flex items-center gap-1 mb-1.5 overflow-hidden whitespace-nowrap">
-            {visibleHighlights.map((h) => (
-              <span key={h} className="shrink-0 text-[10px] text-muted border border-line px-1.5 py-0.5 rounded-sm">
-                {h}
-              </span>
-            ))}
-            {extraHighlights > 0 && (
-              <span className="text-[10px] text-gray-400 font-semibold">+{extraHighlights}</span>
-            )}
-          </div>
-        )}
-
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-1 mt-auto">
-          {/* 左側資訊放不下時從尾端裁掉（順序＝重要性：評分、距離、價位、區域），不要壓到右邊的按鈕 */}
-          <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden whitespace-nowrap">
-            <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-bold text-ink"><Icon name="star" size={11} fill="currentColor" className="text-amber-500" /> {location.rating.toFixed(1)}{location.reviews ? <span className="font-normal text-muted"> ({location.reviews.toLocaleString('en-US')})</span> : null}</span>
-            {distanceKm !== undefined && (
-              <span className="shrink-0 text-[10px] font-bold text-brand">
-                {distanceKm < 1 ? `${Math.round(distanceKm * 1000)}m` : `${distanceKm.toFixed(1)}km`}
-              </span>
-            )}
-            {location.price_range > 0 && location.category !== 'temple' && (
-              <span className="shrink-0 text-[10px] text-muted">{'฿'.repeat(location.price_range)}</span>
-            )}
-            {location.area && location.area !== 'Bangkok' && (
-              <span className="min-w-0 text-[10px] text-muted truncate">{location.area}</span>
-            )}
-          </div>
+        {/* Footer：區域 · 車站 · 價位 ＋ 收藏、導航 */}
+        {meta.length > 0 && <p className="text-[11px] text-muted leading-snug mt-auto">{meta.join(' · ')}</p>}
+        <div className={`flex items-center justify-between gap-1 ${meta.length > 0 ? '' : 'mt-auto'}`}>
+          <p className="min-w-0 text-[9px] text-gray-400">
+            {location.rating > 0 && location.category !== 'temple' ? `Google ${location.rating.toFixed(1)}` : ''}
+          </p>
           <div className="flex items-center shrink-0">
             <button
               onClick={toggleSave}
-              aria-label={saved ? (lang === 'zh' ? '取消收藏' : 'Unsave') : (lang === 'zh' ? '收藏' : 'Save')}
+              aria-label={saved ? (zh ? '取消收藏' : 'Unsave') : (zh ? '收藏' : 'Save')}
               aria-pressed={saved}
               className={`relative z-20 shrink-0 w-10 h-10 flex items-center justify-center rounded-lg transition-colors ${saved ? 'text-red-500' : 'text-gray-400 hover:text-ink'}`}
             >

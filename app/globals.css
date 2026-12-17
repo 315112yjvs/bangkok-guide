@@ -52,7 +52,7 @@ body {
 .drag-scrolling, .drag-scrolling * { cursor: grabbing !important; }
 
 /* 錨點/回頂端捲動平滑 */
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; } /* 固定頂欄高 3rem，錨點不要被蓋住 */
 
 /* 動態曲線：先快後慢的 ease-out 用在進場與按壓；in-out 用在移動中的東西；soft 用在照片的慢速縮放 */
 :root {

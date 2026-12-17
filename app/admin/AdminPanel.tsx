@@ -5,6 +5,7 @@ import { photoUrl } from '@/lib/photo'
 import type { Location, PendingLocation, Category, Source, LocationTag, TempleInfo } from '@/lib/types'
 import type { DiaryEntry } from '@/lib/diary'
 import { resolveTag as resolveSiteTag } from '@/lib/tags'
+import { visitStatus, isWeekly, isExpired } from '@/lib/visit'
 import type { TempleRoute } from '@/lib/templeRoutes'
 
 type Tab = 'pending' | 'approved' | 'temple' | 'add' | 'diary'
@@ -693,8 +694,17 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
     social_embed_url: item.social_embed_url ?? '',
     curator_note: item.curator_note ?? '',
     photos: item.photos ?? [],
+    verdict: item.verdict ?? '',
+    suitable_for: item.suitable_for ?? '',
+    not_for: item.not_for ?? '',
+    weekly_reason: item.weekly_reason ?? '',
+    expiry_date: item.expiry_date ?? '',
   })
   const [saving, setSaving] = useState(false)
+  // 本週入選理由、截止日：勾了本週就在卡片上直接填，不用打開編輯
+  const [reason, setReason] = useState(item.weekly_reason ?? '')
+  const [expiry, setExpiry] = useState(item.expiry_date ?? '')
+  const visit = visitStatus(item)
 
   const raw = form.photos[0] ?? ''
   const photo = raw.startsWith('places/')
@@ -713,6 +723,12 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
       source: form.source as Source,
       social_embed_url: form.social_embed_url || undefined,
       curator_note: form.curator_note.trim() || undefined,
+      // 清空的欄位存成空字串（undefined 送不到伺服器，舊值會留著）
+      verdict: form.verdict.trim(),
+      suitable_for: form.suitable_for.trim(),
+      not_for: form.not_for.trim(),
+      weekly_reason: form.weekly_reason.trim(),
+      expiry_date: form.expiry_date,
     }
     await onUpdate(item.id, updates)
     setSaving(false)
@@ -748,6 +764,24 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
             >
               {TAG_OPTIONS.map(t => <option key={t.value} value={t.value}>{t.emoji} {t.zh}</option>)}
             </select>
+            <select
+              value={visit}
+              disabled={visit === 'filmed'}
+              title={visit === 'filmed' ? '有影片連結，自動算「拍過」' : '到訪狀態：去過才會進首頁私藏、經典區'}
+              onChange={e => onUpdate(item.id, { visit_status: e.target.value as 'visited' | 'collected' })}
+              className={`text-[10px] font-bold border rounded-lg px-1.5 py-1 outline-none bg-white ${visit === 'collected' ? 'border-gray-200 text-gray-400' : 'border-emerald-200 text-emerald-700'}`}
+            >
+              {visit === 'filmed' && <option value="filmed">▶ 拍過</option>}
+              <option value="visited">✓ 去過</option>
+              <option value="collected">收藏待訪</option>
+            </select>
+            <button
+              onClick={() => onUpdate(item.id, { weekly_pick: !item.weekly_pick })}
+              title="本週入選：勾了並寫入選理由，才會進首頁「本週曼谷人在瘋什麼」（最多 6 個）"
+              className={`text-[10px] font-bold px-2 py-1.5 rounded-lg transition-colors whitespace-nowrap ${item.weekly_pick ? 'bg-rose-100 text-rose-700' : 'bg-slate-50 text-slate-400 hover:bg-rose-50 hover:text-rose-600'}`}
+            >
+              {item.weekly_pick ? '● 本週' : '○ 本週'}
+            </button>
             <button
               onClick={() => onUpdate(item.id, { featured: !item.featured })}
               title="曼谷人帶你去：出現在首頁最上面"
@@ -770,6 +804,29 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
           </div>
         </div>
       </div>
+
+      {item.weekly_pick && (
+        <div className="border-t border-rose-100 bg-rose-50/50 px-3 py-2 flex flex-wrap items-center gap-2">
+          <input
+            className="flex-1 min-w-[180px] border border-rose-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-rose-400 bg-white"
+            placeholder="為什麼這週紅（必填，例：聖誕限定、剛開幕、社群洗版中）"
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+            onBlur={() => { if (reason.trim() !== (item.weekly_reason ?? '')) onUpdate(item.id, { weekly_reason: reason.trim() }) }}
+          />
+          <label className="flex items-center gap-1 text-[10px] text-gray-500">
+            截止日
+            <input
+              type="date"
+              className="border border-rose-200 rounded-lg px-1.5 py-1 text-xs outline-none bg-white"
+              value={expiry}
+              onChange={e => { setExpiry(e.target.value); onUpdate(item.id, { expiry_date: e.target.value }) }}
+            />
+          </label>
+          {!item.weekly_reason?.trim() && <span className="text-[10px] font-bold text-rose-600">還沒寫理由，不會上首頁</span>}
+          {isExpired(item) && <span className="text-[10px] font-bold text-rose-600">已過截止日，已自動下架</span>}
+        </div>
+      )}
 
       {editing && (
         <div className="border-t border-gray-100 p-4 bg-gray-50 space-y-2">
@@ -807,8 +864,16 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
             <div className="col-span-2"><p className="text-[10px] font-semibold text-gray-500 mb-1">亮點（逗號分隔）</p><input className={inp} value={form.highlights} onChange={e => setForm(f => ({...f, highlights: e.target.value}))} /></div>
             <div className="col-span-2"><p className="text-[10px] font-semibold text-gray-500 mb-1">Hashtags（逗號分隔）</p><input className={inp} value={form.hashtags} onChange={e => setForm(f => ({...f, hashtags: e.target.value}))} /></div>
             <div><p className="text-[10px] font-semibold text-gray-500 mb-1">在地客 %</p><input type="number" min="0" max="100" className={inp} value={form.local_ratio} onChange={e => setForm(f => ({...f, local_ratio: e.target.value}))} /></div>
+            <div className="col-span-2">
+              <p className="text-[10px] font-semibold text-indigo-500 mb-1">曼谷人一句話（15 字內，卡片優先顯示）<span className={form.verdict.length > 15 ? 'text-rose-600' : 'text-gray-400'}> {form.verdict.length}/15</span></p>
+              <input className={inp} placeholder="例：下班後最想去的那種地方" value={form.verdict} onChange={e => setForm(f => ({...f, verdict: e.target.value}))} />
+            </div>
+            <div><p className="text-[10px] font-semibold text-gray-500 mb-1">適合誰（一句）</p><input className={inp} placeholder="例：想安靜工作的人" value={form.suitable_for} onChange={e => setForm(f => ({...f, suitable_for: e.target.value}))} /></div>
+            <div><p className="text-[10px] font-semibold text-gray-500 mb-1">不適合誰（一句）</p><input className={inp} placeholder="例：趕行程只想打卡的人" value={form.not_for} onChange={e => setForm(f => ({...f, not_for: e.target.value}))} /></div>
+            <div><p className="text-[10px] font-semibold text-gray-500 mb-1">本週入選理由</p><input className={inp} placeholder="例：聖誕限定" value={form.weekly_reason} onChange={e => setForm(f => ({...f, weekly_reason: e.target.value}))} /></div>
+            <div><p className="text-[10px] font-semibold text-gray-500 mb-1">快閃／展覽截止日</p><input type="date" className={inp} value={form.expiry_date} onChange={e => setForm(f => ({...f, expiry_date: e.target.value}))} /></div>
             <div className="col-span-2"><p className="text-[10px] font-semibold text-indigo-500 mb-1">💬 在地人怎麼說（你自己的感受，1–2 句）</p><textarea className={inp} rows={2} placeholder="例如：貝果很有嚼勁，我最推蜂蜜薩拉米" value={form.curator_note} onChange={e => setForm(f => ({...f, curator_note: e.target.value}))} /></div>
-            <div className="col-span-2"><p className="text-[10px] font-semibold text-gray-500 mb-1">社群貼文 URL（TikTok / Instagram）</p><input className={inp} value={form.social_embed_url} onChange={e => setForm(f => ({...f, social_embed_url: e.target.value}))} placeholder="https://www.tiktok.com/@.../video/... 或 https://www.instagram.com/p/..." /></div>
+            <div className="col-span-2"><p className="text-[10px] font-semibold text-gray-500 mb-1">影片連結 reel_url（IG Reel / TikTok，有填就算「曼谷人拍過」）（TikTok / Instagram）</p><input className={inp} value={form.social_embed_url} onChange={e => setForm(f => ({...f, social_embed_url: e.target.value}))} placeholder="https://www.tiktok.com/@.../video/... 或 https://www.instagram.com/p/..." /></div>
           </div>
           <div className="flex gap-2 pt-1">
             <button onClick={save} disabled={saving} className="flex-1 bg-[#0f172a] text-white text-xs font-bold rounded-xl py-2 disabled:opacity-50">
@@ -1536,6 +1601,7 @@ export function AdminPanel() {
   const [deployStatus, setDeployStatus] = useState<string>('')
   const [deploying, setDeploying] = useState(false)
   const [approvedSearch, setApprovedSearch] = useState('')
+  const [approvedView, setApprovedView] = useState<'all' | 'weekly' | 'visited'>('all')
   const [pendingSourceFilter, setPendingSourceFilter] = useState<string>('all')
   const [pendingAreaFilter, setPendingAreaFilter] = useState<string>('all')
   const [hasUnsaved, setHasUnsaved] = useState(false)
@@ -2080,9 +2146,24 @@ export function AdminPanel() {
             {batchMsg && (
               <p className="text-xs font-semibold text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mb-3">{batchMsg}</p>
             )}
+            {/* 每週維護：勾本週 6 個＋寫入選理由；這裡切到「本週」只看已勾的 */}
+            <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+              {([
+                ['all', '全部'],
+                ['weekly', `本週 ${approved.filter(l => isWeekly(l)).length}/6 上首頁（已勾 ${approved.filter(l => l.weekly_pick).length}）`],
+                ['visited', `拍過／去過 ${approved.filter(l => visitStatus(l) !== 'collected').length}`],
+              ] as const).map(([v, label]) => (
+                <button key={v} onClick={() => setApprovedView(v)}
+                  className={`text-[11px] font-bold px-3 py-1 rounded-full transition-colors ${approvedView === v ? 'bg-[#0f172a] text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
+                  {label}
+                </button>
+              ))}
+              {approved.filter(l => isWeekly(l)).length > 6 && <span className="text-[11px] font-bold text-rose-600">超過 6 個，首頁只放最新勾的 6 個</span>}
+            </div>
             <div className="space-y-2">
               {approved.length === 0 && <p className="text-gray-400 text-sm py-12 text-center">還沒有上架的地點</p>}
               {approved
+                .filter(item => approvedView === 'all' || (approvedView === 'weekly' ? !!item.weekly_pick : visitStatus(item) !== 'collected'))
                 .filter(item => item.category !== 'temple')
                 .filter(item => !approvedSearch || item.name_zh?.toLowerCase().includes(approvedSearch.toLowerCase()) || item.name_en.toLowerCase().includes(approvedSearch.toLowerCase()))
                 .map((item) => (

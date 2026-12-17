@@ -25,6 +25,9 @@ export type TempleInfo = {
   tips_en?: string[]
 }
 
+// 到訪狀態三級：filmed 曼谷人拍過（有影片）／visited 曼谷人去過（親自到訪）／collected 收藏待訪（還沒去）
+export type VisitStatus = 'filmed' | 'visited' | 'collected'
+
 export type Location = {
   id: string
   slug?: string          // 網址用的英文店名 slug（由 name_en 產生，readLocations 自動補上）
@@ -63,6 +66,19 @@ export type Location = {
   evidence?: Evidence[]      // 提到這家店的來源清單（待審時判斷為什麼紅）
   temple?: TempleInfo        // 拜拜頁專屬內容
   approved_at?: string
+  // ---- 2026-12-17 首頁改版新增（「編輯台」首頁用）----
+  visit_status?: VisitStatus // 後台手動標；有站主影片（social_embed_url，也就是 reel_url）一律算 filmed，見 lib/visit.ts
+  verdict?: string           // 曼谷人一句話：15 字內的個人判斷，卡片優先顯示這句
+  suitable_for?: string      // 適合誰（一句）
+  not_for?: string           // 不適合誰（一句）
+  weekly_pick?: boolean      // 本週入選：勾了才進首頁「本週曼谷人在瘋什麼」
+  weekly_at?: string         // 勾選本週的時間（排序、首頁「更新於」日期用）
+  weekly_reason?: string     // 本週入選理由（為什麼這週紅），沒寫就不進本週區
+  expiry_date?: string       // 快閃／展覽截止日 YYYY-MM-DD，過期自動移出本週區
+  // 卡片用（toCardLocation 由伺服器算好，不存檔）
+  card_line_zh?: string      // 卡片一句話：verdict，沒有就用介紹第一句（在句號處截）
+  card_line_en?: string
+  station?: string           // 最近車站，如「BTS Chit Lom」
   // 以下兩欄來自 data/hours.json，讀取時才併進來，不會寫回 locations.json
   hours?: string[][] | 'always'   // 每週營業時間（週一到週日）
   reviews?: number                // Google 評論數

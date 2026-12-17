@@ -98,6 +98,9 @@ async function handlePATCH(req: NextRequest) {
     if (updates.social_embed_url && !locations[idx].social_embed_url && !locations[idx].featured && updates.featured === undefined) updates.featured = true
     if (updates.featured === true && !locations[idx].featured) updates.featured_at = new Date().toISOString()
     if (updates.featured === false) updates.featured_at = undefined
+    // 勾「本週」記下時間：首頁本週區照勾選時間新到舊排，「本週更新於」日期也用它
+    if (updates.weekly_pick === true && !locations[idx].weekly_pick) updates.weekly_at = new Date().toISOString()
+    if (updates.weekly_pick === false) updates.weekly_at = undefined
     locations[idx] = { ...locations[idx], ...updates }
     txWriteLocations(tx, locations)
     return true

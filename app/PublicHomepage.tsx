@@ -3,15 +3,12 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useLanguage } from '@/hooks/useLanguage'
 import { strings } from '@/lib/i18n'
-import { LanguageToggle } from '@/components/LanguageToggle'
 import { SiteFooter } from '@/components/SiteFooter'
 import { CategoryTabs, type HomeTab } from '@/components/CategoryTabs'
 import { RouteList } from '@/components/RouteList'
-import { isHiddenCategory, INSTAGRAM_URL } from '@/lib/site'
+import { isHiddenCategory, INSTAGRAM_URL, INSTAGRAM_HANDLE, COLLAB_EMAIL } from '@/lib/site'
 import { ShareListBar } from '@/components/ShareListBar'
 import { TAG_ICON } from '@/components/icons/TagIcons'
-import { seededShuffle } from '@/lib/shuffle'
-import { useShuffleSeed } from '@/hooks/useShuffleSeed'
 import { LANDMARKS, type Landmark } from '@/lib/landmarks'
 import { haversineKm } from '@/lib/geo'
 import { expandQuery } from '@/lib/searchTerms'
@@ -29,8 +26,10 @@ import { tripEnabled } from '@/lib/site'
 import type { DiaryEntry } from '@/lib/diary'
 import type { Location, Category, LocationTag } from '@/lib/types'
 import { resolveTag } from '@/lib/tags'
+import type { HomeData } from '@/lib/home'
+import { photoUrl, photoPosition, FALLBACK_PHOTO } from '@/lib/photo'
 
-type Props = { locations: Location[]; diary?: DiaryEntry[] }
+type Props = { locations: Location[]; home: HomeData; diary?: DiaryEntry[] }
 
 const TAG_META: Record<LocationTag, { emoji: string; zh: string; en: string; color: string }> = {
   trending:    { emoji: '🔥', zh: '話題爆紅', en: 'Trending Now',    color: 'from-orange-600 to-amber-500' },
@@ -47,8 +46,6 @@ const byNewestTrending = (items: Location[]) => [...items].sort((a, b) => trendT
 const byNewestFeatured = (items: Location[]) =>
   [...items].sort((a, b) => new Date(b.featured_at ?? 0).getTime() - new Date(a.featured_at ?? 0).getTime())
 
-// 每個首頁分區最多顯示幾筆（其餘按「看全部」進完整清單）
-const SECTION_LIMIT = 15
 // 篩選/搜尋的網格視圖一次顯示幾筆（其餘按「載入更多」），避免一次渲染上百張卡片
 const GRID_PAGE = 30
 
@@ -56,8 +53,9 @@ type SpecialFilter = 'all' | 'nearby' | 'saved' | 'featured'
 
 const AREA_LIMIT = 8
 
-export function PublicHomepage({ locations, diary = [] }: Props) {
-  const { lang, setLang } = useLanguage()
+export function PublicHomepage({ locations, home, diary = [] }: Props) {
+  const { lang } = useLanguage()
+  const zh = lang === 'zh'
   const [activeCategory, setActiveCategory] = useState<HomeTab>('all')
   const [activeTag, setActiveTag] = useState<LocationTag | 'all'>('all')
   const [activeArea, setActiveArea] = useState<string>('all')
@@ -100,8 +98,6 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
   const minute = useBangkokMinute()
   const [sortBy, setSortBy] = useState<'default' | 'rating' | 'distance'>('default')
   const searchRef = useRef<HTMLDivElement>(null)
-  // 每分頁一個洗牌種子：一進站隨機，之後同分頁返回維持同樣順序（不會重洗）
-  const shuffleSeed = useShuffleSeed()
 
   useEffect(() => {
     const ids: string[] = JSON.parse(localStorage.getItem('saved_locations') ?? '[]')
@@ -230,7 +226,8 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
   }, [locations])
 
   // 拜拜只有十幾間，不拆成四個分區，直接列成一整個網格
-  const showSections = specialFilter === 'all' && activeTag === 'all' && activeArea === 'all' && !query && !openNow && activeCategory !== 'temple' && activeCategory !== 'routes'
+  // 沒有任何篩選時顯示「編輯台」分區；選了分類、標籤、區域或搜尋就改成網格結果
+  const showSections = specialFilter === 'all' && activeTag === 'all' && activeArea === 'all' && !query && !openNow && activeCategory === 'all'
   // 一日路線頁籤：列路線卡片（有輸入搜尋字時改回一般搜尋結果）
   const showRoutes = activeCategory === 'routes' && !query
 
@@ -247,151 +244,126 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtered, sortBy, userLocation, landmark, activeTag, specialFilter])
 
-  const sectionsByTag = useMemo(() => {
-    if (!showSections) return null
-    const map: Partial<Record<LocationTag, Location[]>> = {}
-    for (const tag of TAG_ORDER) {
-      const items = filtered.filter((l) => resolveTag(l) === tag)
-      // 用分頁種子洗牌：一進站隨機，返回維持同序；每個分區用不同 offset 避免四區洗法一致
-      if (items.length === 0) continue
-      // 話題爆紅：最新標成爆紅的排最前面；其他分區照舊隨機
-      map[tag] = tag === 'trending' ? byNewestTrending(items)
-        : shuffleSeed != null ? seededShuffle(items, shuffleSeed + TAG_ORDER.indexOf(tag)) : items
-    }
-    return map
-  }, [filtered, showSections, shuffleSeed])
+  const byId = useMemo(() => new Map(locations.map((l) => [l.id, l])), [locations])
+  const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((l): l is Location => !!l)
+  const weeklyItems = pick(home.weekly)
+  const filmedItems = pick(home.filmed)
+  const gemItems = pick(home.gems)
+  const classicItems = pick(home.classics)
 
-  const featuredItems = useMemo(
-    () => (showSections ? byNewestFeatured(filtered.filter((l) => l.featured)) : []),
-    [filtered, showSections],
+  const seeAllTag = (tag: LocationTag) => {
+    setActiveTag(tag); setSpecialFilter('all'); filterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // 分區標題：語意化 h2，旁邊可帶小字（更新日期等）
+  const sectionHead = (title: string, sub?: string, aside?: React.ReactNode) => (
+    <div className="flex items-end justify-between gap-3 px-4 lg:px-6 mb-3">
+      <div className="min-w-0">
+        <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight">{title}</h2>
+        {sub && <p className="text-[12px] text-muted mt-1">{sub}</p>}
+      </div>
+      {aside}
+    </div>
   )
 
-  // 首頁橫向分區（曼谷人帶你去、話題爆紅、在地私藏、經典必訪共用）
-  const renderSection = ({ key, icon, title, subtitle, items, onSeeAll }: {
-    key: string; icon: React.ReactNode; title: string; subtitle: string; items: Location[]; onSeeAll: () => void
-  }) => (
-                <section key={key} className="mt-8 pt-7 border-t border-line first:border-t-0 first:mt-0 first:pt-5">
-                  {/* Section header */}
-                  <div className="flex items-end justify-between gap-3 px-4 mb-3">
-                    <div className="min-w-0">
-                      <h2 className="flex items-center gap-2 font-liufen text-[20px] lg:text-[24px] text-ink leading-tight">
-                        {icon} {title}
-                      </h2>
-                      <p className="text-[12px] text-muted mt-1">{subtitle}</p>
-                    </div>
-                    <button
-                      onClick={onSeeAll}
-                      className="shrink-0 text-[12px] text-brand hover:text-brand-dark hover:underline underline-offset-4 whitespace-nowrap"
-                    >
-                      {lang === 'zh' ? `看全部 ${items.length} 筆` : `See all ${items.length}`} →
-                    </button>
-                  </div>
-                  {/* Horizontal scroll cards — 每區隨機抽 SECTION_LIMIT 筆，其餘按「看全部」進完整清單 */}
-                  <DragScroll className="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1 lg:cursor-grab">
-                    {items.slice(0, SECTION_LIMIT).map((loc, i) => (
-                      <Reveal key={loc.id} delay={i < 5 ? i * 70 : 0} className="shrink-0 w-44 lg:w-52">
-                        <LocationCard
-                          location={loc}
-                          lang={lang}
-                          distanceKm={nearbyAnchor ? haversineKm(nearbyAnchor.lat, nearbyAnchor.lng, loc.lat, loc.lng) : undefined}
-                          saved={savedIds.has(loc.id)}
-                          onToggleSave={handleToggleSave}
-                          compact
-                          hideTag
-                          videoCover={key === 'featured'}
-                        />
-                      </Reveal>
-                    ))}
-                    {items.length > SECTION_LIMIT && (
-                      <button
-                        onClick={onSeeAll}
-                        className="shrink-0 w-32 lg:w-36 min-h-[250px] rounded-lg border border-line hover:border-ink/30 transition-colors flex flex-col items-center justify-center gap-2 text-muted"
-                      >
-                        <span className="w-10 h-10 rounded-full border border-line flex items-center justify-center text-ink">
-                          <Icon name="chevron-right" size={18} />
-                        </span>
-                        <span className="text-[12px] font-bold">{lang === 'zh' ? '看全部' : 'See all'}</span>
-                        <span className="text-[11px] text-gray-400">{items.length} {lang === 'zh' ? '筆' : 'places'}</span>
-                      </button>
-                    )}
-                  </DragScroll>
-                </section>
+  // 卡片列：手機橫向滑動（露出下一張的邊暗示可滑），桌機排成網格
+  const cardRow = (items: Location[], opts: { weekly?: boolean; videoDate?: boolean; cols?: 3 | 6 } = {}) => (
+    <DragScroll className={`flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-4 px-4 pb-1 lg:grid lg:overflow-visible lg:px-6 lg:snap-none ${opts.cols === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-3'}`}>
+      {items.map((loc, i) => (
+        <Reveal key={loc.id} delay={i < 5 ? i * 70 : 0} className="shrink-0 w-[46%] sm:w-52 lg:w-auto snap-start">
+          <LocationCard
+            location={loc}
+            lang={lang}
+            saved={savedIds.has(loc.id)}
+            onToggleSave={handleToggleSave}
+            compact
+            weekly={opts.weekly}
+            showVideoDate={opts.videoDate}
+          />
+        </Reveal>
+      ))}
+    </DragScroll>
   )
+
+  const moreLink = (href: string, label: string) => (
+    <div className="px-4 lg:px-6 mt-3">
+      <Link href={href} className="text-[13px] font-bold text-brand hover:text-brand-dark hover:underline underline-offset-4">{label} →</Link>
+    </div>
+  )
+  const sectionCls = 'mt-9 pt-8 border-t border-line first:mt-0 first:border-t-0 first:pt-6 scroll-mt-14'
 
   return (
     <div className="max-w-md lg:max-w-6xl mx-auto bg-white min-h-screen overflow-hidden relative lg:border-x lg:border-line">
 
-      {/* HERO */}
-      <div className="relative h-[60vw] max-h-80 min-h-[232px] lg:h-[400px] lg:max-h-[400px] overflow-hidden">
+      {/* HERO：一句定位＋本週感。背景用本週精選第一名（沒有就用最新影片那間）的照片 */}
+      <section className="relative overflow-hidden bg-ink">
         <Image
-          src="/hero-bangkok.jpg"
-          alt="Bangkok"
-          fill className="object-cover object-center hero-drift"
+          src={home.heroPhoto ? photoUrl(home.heroPhoto, 1200) : '/hero-bangkok.jpg'}
+          alt=""
+          fill className="object-cover hero-drift"
+          style={home.heroPhoto ? photoPosition(home.heroFocus, home.heroPhoto) : undefined}
+          sizes="(max-width: 1152px) 100vw, 1152px"
           priority
         />
-        {/* layered gradient: subtle top bar darkening + heavy title backdrop */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30" />
 
-        <div className="relative z-10 h-full flex flex-col">
-          {/* Top bar */}
-          <div className="flex justify-end items-center gap-2 px-4 pt-5">
-            {tripEnabled && (
-              <Link href="/trip" className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-white/15 hover:bg-white/25 border border-white/30 rounded-full px-3 py-1.5 backdrop-blur-sm transition-colors">
-                <Icon name="route" size={14} />
-                {lang === 'zh' ? '客製行程' : 'Custom trip'}
-              </Link>
-            )}
+        <div className="relative z-10 px-5 pt-20 pb-6 lg:px-12 lg:pt-28 lg:pb-12 lg:max-w-3xl lg:mx-auto lg:text-center">
+          <h1 className="hero-rise hero-rise-1 font-liufen text-[32px] lg:text-[50px] text-white leading-[1.15] mb-2.5">
+            {zh ? '找曼谷人自己會去的店' : 'Where Bangkok locals actually go'}
+          </h1>
+          <p className="hero-rise hero-rise-2 text-[15px] lg:text-[17px] text-white/90 leading-relaxed">
+            {zh ? '住在曼谷的台灣人，每週更新曼谷人在瘋什麼。' : 'A Taiwanese local in Bangkok, updating every week.'}
+          </p>
+          {zh && <p className="hero-rise hero-rise-2 text-[13px] text-white/70 mt-0.5">Where Bangkok locals actually go.</p>}
+
+          {/* 狀態列：自動帶入 */}
+          <p className="hero-rise hero-rise-2 text-[12px] text-white/80 mt-3 flex flex-wrap gap-x-1.5 lg:justify-center">
+            {home.stats.updated && <span>{zh ? `本週更新於 ${home.stats.updated}` : `Updated ${home.stats.updated}`}</span>}
+            {home.stats.updated && <span aria-hidden>·</span>}
+            <span>{zh ? `已收錄 ${home.stats.total} 個地點` : `${home.stats.total} places`}</span>
+            <span aria-hidden>·</span>
+            <span>{zh ? `${home.stats.filmed} 支影片實拍` : `${home.stats.filmed} filmed on site`}</span>
+          </p>
+
+          <div className="hero-rise hero-rise-3 mt-5 flex flex-col sm:flex-row gap-2.5 lg:justify-center">
             <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener"
-              aria-label="Instagram"
-              className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-white/15 hover:bg-white/25 border border-white/30 rounded-full px-3 py-1.5 backdrop-blur-sm transition-colors"
+              href={weeklyItems.length > 0 ? '#weekly' : '/theme/new'}
+              className="w-full sm:w-auto text-center text-[15px] font-bold text-white bg-brand hover:bg-brand-dark rounded-lg px-6 py-3 transition-colors"
             >
-              <Icon name="instagram" size={14} />
-              {lang === 'zh' ? '追蹤 IG' : 'Instagram'}
+              {zh ? '看本週話題' : "This week's picks"}
             </a>
-            <LanguageToggle lang={lang} setLang={setLang} />
+            <a
+              href="#areas"
+              className="w-full sm:w-auto text-center text-[15px] font-bold text-white border border-white/60 hover:bg-white/10 rounded-lg px-6 py-3 transition-colors"
+            >
+              {zh ? '用區域找店' : 'Browse by area'}
+            </a>
           </div>
 
-          <div className="flex-1" />
-
-          {/* Bottom editorial block */}
-          <div className="px-5 pb-5 lg:px-12 lg:pb-10 lg:max-w-3xl lg:mx-auto lg:text-center">
-            {/* Title — 六分糖字型 */}
-            <h1 className="hero-rise hero-rise-1 font-liufen text-[30px] lg:text-[46px] text-white leading-[1.15] mb-2">
-              {strings[lang].heroTitle as string}
-            </h1>
-
-            {/* 副標：說清楚網站有什麼 */}
-            <p className="hero-rise hero-rise-2 text-[14px] lg:text-[16px] text-white/85 mb-4">
-              {strings[lang].heroSubtitle as string}
-            </p>
-
-            {/* Search bar */}
-            <div ref={searchRef} className="hero-rise hero-rise-3 flex items-center gap-2.5 bg-white rounded-lg px-4 py-3">
-              <Icon name="search" size={16} className="text-muted shrink-0" />
-              <input
-                className="flex-1 text-[15px] text-left outline-none text-ink placeholder:text-muted bg-transparent"
-                placeholder={strings[lang].searchPlaceholder as string}
-                value={query}
-                onChange={(e) => {
-                  const v = e.target.value
-                  // 開始輸入時把搜尋框捲到畫面最上方，結果才會出現在鍵盤上方看得到的地方
-                  if (!query && v && searchRef.current) {
-                    window.scrollTo({ top: searchRef.current.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' })
-                  }
-                  setQuery(v)
-                }}
-                enterKeyHint="search"
-              />
-              {query && (
-                <button onClick={() => setQuery('')} aria-label={lang === 'zh' ? '清除搜尋' : 'Clear search'} className="text-muted hover:text-ink transition-colors"><Icon name="x" size={16} /></button>
-              )}
-            </div>
+          {/* 搜尋 */}
+          <div ref={searchRef} className="hero-rise hero-rise-3 mt-3 flex items-center gap-2.5 bg-white rounded-lg px-4 py-2.5 lg:max-w-xl lg:mx-auto">
+            <Icon name="search" size={16} className="text-muted shrink-0" />
+            <input
+              className="flex-1 text-[15px] text-left outline-none text-ink placeholder:text-muted bg-transparent"
+              placeholder={strings[lang].searchPlaceholder as string}
+              aria-label={zh ? '搜尋地點' : 'Search places'}
+              value={query}
+              onChange={(e) => {
+                const v = e.target.value
+                // 開始輸入時把搜尋框捲到畫面最上方（扣掉固定頂欄），結果才會出現在鍵盤上方看得到的地方
+                if (!query && v && searchRef.current) {
+                  window.scrollTo({ top: searchRef.current.getBoundingClientRect().top + window.scrollY - 56, behavior: 'smooth' })
+                }
+                setQuery(v)
+              }}
+              enterKeyHint="search"
+            />
+            {query && (
+              <button onClick={() => setQuery('')} aria-label={zh ? '清除搜尋' : 'Clear search'} className="text-muted hover:text-ink transition-colors"><Icon name="x" size={16} /></button>
+            )}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* MAP strip — collapsible */}
       <div className={`overflow-hidden transition-[height] duration-300 ease-in-out ${mapExpanded ? 'h-56 lg:h-96' : 'h-0'}`}>
@@ -589,48 +561,97 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
 
         {/* 切換分類時整塊內容重新淡入 */}
         <div ref={tabFadeRef}>
-        {/* 4-section view (default) */}
-        {showSections && sectionsByTag && (
-          <div className="pb-10">
-            {featuredItems.length > 0 && renderSection({
-              key: 'featured',
-              icon: <Icon name="compass" size={18} className="shrink-0 text-brand" />,
-              title: lang === 'zh' ? '曼谷人帶你去' : 'Our Picks',
-              subtitle: lang === 'zh' ? '住在曼谷的我親自推薦' : 'Personally picked by a Bangkok local',
-              items: featuredItems,
-              onSeeAll: () => { setActiveTag('all'); setSpecialFilter('featured'); filterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
-            })}
-            {TAG_ORDER.map((tag) => {
-              const items = sectionsByTag[tag]
-              if (!items || items.length === 0) return null
-              const meta = TAG_META[tag]
-              const TagIcon = TAG_ICON[tag]
-              return renderSection({
-                key: tag,
-                icon: <TagIcon size={18} className="shrink-0 text-brand" />,
-                title: lang === 'zh' ? meta.zh : meta.en,
-                subtitle: lang === 'zh'
-                  ? tag === 'trending' ? '曼谷社群話題精選' : tag === 'hidden_gem' ? '在地人才知道的地方' : '經典不敗，值得回訪'
-                  : tag === 'trending' ? 'What Bangkok is buzzing about' : tag === 'hidden_gem' ? "Locals' best-kept secrets" : 'Timeless picks, always worth it',
-                items,
-                onSeeAll: () => { setActiveTag(tag); setSpecialFilter('all'); filterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) },
-              })
-            })}
-            {/* 曼谷日記：只在沒篩選分類時出現，有文章才顯示 */}
-            {diary.length > 0 && activeCategory === 'all' && (
-              <section className="mt-8 pt-7 border-t border-line">
-                <div className="flex items-end justify-between gap-3 px-4 mb-3">
-                  <div className="min-w-0">
-                    <h2 className="flex items-center gap-2 font-liufen text-[20px] lg:text-[24px] text-ink leading-tight">
-                      <Icon name="notebook-pen" size={18} className="shrink-0 text-brand" /> {lang === 'zh' ? '曼谷日記' : 'Bangkok Diary'}
-                    </h2>
-                    <p className="text-[12px] text-muted mt-1">{lang === 'zh' ? '住在曼谷的日常' : 'Everyday life in Bangkok'}</p>
-                  </div>
-                  <Link href="/diary" className="shrink-0 text-[12px] text-brand hover:text-brand-dark hover:underline underline-offset-4 whitespace-nowrap">
-                    {lang === 'zh' ? '看全部' : 'See all'} →
-                  </Link>
+        {/* 編輯台（預設，沒有篩選時）。同一地點只出現一次，名單由 lib/home.ts 在伺服器算好 */}
+        {showSections && (
+          <div className="pb-4">
+            {/* 1. 本週曼谷人在瘋什麼：後台勾本週＋寫入選理由才會進來，最多 6 個 */}
+            {weeklyItems.length > 0 && (
+              <section id="weekly" className={sectionCls}>
+                {sectionHead(
+                  zh ? '本週曼谷人在瘋什麼' : 'What Bangkok is into this week',
+                  undefined,
+                  home.stats.updated ? <span className="shrink-0 text-[12px] text-muted">{zh ? `更新於 ${home.stats.updated}` : `Updated ${home.stats.updated}`}</span> : null,
+                )}
+                {cardRow(weeklyItems, { weekly: true })}
+                {moreLink('/theme/new', zh ? '看全部話題' : 'All trending spots')}
+              </section>
+            )}
+
+            {/* 2. 曼谷人拍過：只放有影片的店，寧可少、不混入沒拍過的 */}
+            {filmedItems.length > 0 && (
+              <section id="filmed" className={sectionCls}>
+                {sectionHead(zh ? '曼谷人拍過' : 'We filmed these', zh ? '親自去拍了影片的店，點進去看影片和怎麼去' : 'Places we visited and filmed ourselves')}
+                {cardRow(filmedItems, { videoDate: true })}
+                {moreLink('/ig', zh ? '看全部影片' : 'All our videos')}
+              </section>
+            )}
+
+            {/* 3. 一日路線 */}
+            {home.routes.length > 0 && (
+              <section id="routes" className={sectionCls}>
+                {sectionHead(zh ? '一日路線' : 'Day routes', zh ? '照順序走，不用自己排' : 'Follow the stops in order')}
+                <div className="px-4 lg:px-6 grid gap-3 lg:grid-cols-3">
+                  {home.routes.map((r) => (
+                    <Link key={r.slug} href={`/guide/${r.slug}`} className="group flex lg:flex-col rounded-lg border border-line overflow-hidden bg-white hover:border-ink/30 card-press">
+                      <div className="relative w-28 lg:w-full shrink-0 lg:aspect-[16/9] bg-paper">
+                        <Image src={r.covers[0] ? photoUrl(r.covers[0], 480) : FALLBACK_PHOTO} alt="" fill className="object-cover" sizes="(max-width: 1024px) 112px, 360px" />
+                      </div>
+                      <div className="p-3 min-w-0">
+                        <h3 className="text-[15px] font-bold text-ink leading-snug group-hover:text-brand transition-colors">{zh ? r.title_zh : r.title_en}</h3>
+                        <p className="text-[12px] text-muted mt-1.5">
+                          {[zh ? `${r.stops} 站` : `${r.stops} stops`, zh ? r.time_zh : r.time_en, r.station].filter(Boolean).join(' · ')}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-                <DragScroll className="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-1 lg:cursor-grab">
+                {moreLink('/guide', zh ? '看全部路線' : 'All routes')}
+              </section>
+            )}
+
+            {/* 4. 用區域找：只列 5 個地點以上的街區 */}
+            {home.areas.length > 0 && (
+              <section id="areas" className={sectionCls}>
+                {sectionHead(zh ? '用區域找' : 'Browse by area', zh ? '住哪、逛哪，就從那一區開始' : 'Start from where you are')}
+                <ul className="px-4 lg:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  {home.areas.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={`/area/${a.slug}`} className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2.5 hover:border-ink/30 transition-colors">
+                        <span className="text-[14px] font-bold text-ink truncate">{a.area}</span>
+                        <span className="shrink-0 text-[12px] text-muted">{a.count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* 5. 在地私藏、經典必訪：只放拍過／去過的店，各 6 個 */}
+            {gemItems.length > 0 && (
+              <section id="hidden-gems" className={sectionCls}>
+                {sectionHead(zh ? '在地私藏' : 'Hidden gems', zh ? '在地人才知道的地方' : "Locals' best-kept secrets")}
+                {cardRow(gemItems, { cols: 6 })}
+                <div className="px-4 lg:px-6 mt-3">
+                  <button onClick={() => seeAllTag('hidden_gem')} className="text-[13px] font-bold text-brand hover:text-brand-dark hover:underline underline-offset-4">{zh ? '看全部在地私藏' : 'All hidden gems'} →</button>
+                </div>
+              </section>
+            )}
+            {classicItems.length > 0 && (
+              <section id="classics" className={sectionCls}>
+                {sectionHead(zh ? '經典必訪' : 'Must visit', zh ? '經典不敗，值得回訪' : 'Timeless picks, always worth it')}
+                {cardRow(classicItems, { cols: 6 })}
+                <div className="px-4 lg:px-6 mt-3">
+                  <button onClick={() => seeAllTag('evergreen')} className="text-[13px] font-bold text-brand hover:text-brand-dark hover:underline underline-offset-4">{zh ? '看全部經典必訪' : 'All must-visits'} →</button>
+                </div>
+              </section>
+            )}
+
+            {/* 曼谷日記：有文章才顯示 */}
+            {diary.length > 0 && (
+              <section className={sectionCls}>
+                {sectionHead(zh ? '曼谷日記' : 'Bangkok Diary', zh ? '住在曼谷的日常' : 'Everyday life in Bangkok',
+                  <Link href="/diary" className="shrink-0 text-[12px] text-brand hover:text-brand-dark hover:underline underline-offset-4 whitespace-nowrap">{zh ? '看全部' : 'See all'} →</Link>)}
+                <DragScroll className="flex gap-3 overflow-x-auto no-scrollbar px-4 lg:px-6 pb-1 lg:cursor-grab">
                   {diary.map((e) => (
                     <Link key={e.id} href={`/diary#${e.id}`} className="shrink-0 w-60 lg:w-72 group">
                       <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-paper mb-2">
@@ -650,19 +671,30 @@ export function PublicHomepage({ locations, diary = [] }: Props) {
               </div>
             )}
 
-            {filtered.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-400 px-8">
-                <span className="mb-4 text-gray-300">
-                  <MIcon name={({ hotel: 'hotel', attraction: 'attractions', temple: 'temple', shopping: 'shopping_bag', nightlife: 'local_bar', food: 'restaurant', cafe: 'local_cafe' } as Record<string, string>)[activeCategory] ?? 'search'} size={56} />
-                </span>
-                <p className="text-sm font-bold text-gray-400 mb-1">
-                  {lang === 'zh' ? '這個類別暫無推薦' : 'No picks in this category yet'}
-                </p>
-                <p className="text-xs text-gray-300 text-center">
-                  {lang === 'zh' ? '持續更新中，敬請期待！' : 'We are curating picks — check back soon!'}
-                </p>
+            {/* 6. 關於＋合作（頁尾上方） */}
+            <section id="about" className={`${sectionCls} px-4 lg:px-6 pb-6`}>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div>
+                  <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-3">{zh ? '關於曼谷人' : 'About BKK LOCAL'}</h2>
+                  <ul className="space-y-1.5 text-[14px] text-ink/85 leading-relaxed">
+                    <li>{zh ? '我是住在曼谷的台灣人。' : "I'm a Taiwanese living in Bangkok."}</li>
+                    <li>{zh ? '影片不出鏡，用中文旁白帶你看店。' : 'I narrate my videos in Mandarin and stay off camera.'}</li>
+                    <li>{zh ? '每週更新曼谷人正在去的地方。' : 'New places every week.'}</li>
+                  </ul>
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 mt-4 text-[13px] font-bold text-brand hover:underline underline-offset-4">
+                    <Icon name="instagram" size={15} /> @{INSTAGRAM_HANDLE}
+                  </a>
+                </div>
+                <div className="rounded-lg border border-brand/30 bg-brand-soft p-5">
+                  <p className="text-[18px] font-bold text-ink">品牌合作・ติดต่องาน・Collab</p>
+                  <p className="text-[13px] text-ink/75 mt-1.5 leading-relaxed">
+                    {zh ? '店家、品牌實拍影片與網站收錄，歡迎來信。' : 'Filmed features and listings for venues and brands.'}
+                  </p>
+                  <a href={`mailto:${COLLAB_EMAIL}`} className="block mt-3 text-[15px] font-bold text-brand break-all hover:underline underline-offset-4">{COLLAB_EMAIL}</a>
+                  <Link href="/collab" className="inline-block mt-1.5 text-[13px] text-brand hover:underline underline-offset-4">{zh ? '看合作方式' : 'How we work'} →</Link>
+                </div>
               </div>
-            )}
+            </section>
           </div>
         )}
 

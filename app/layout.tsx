@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { RegisterSW } from '@/components/RegisterSW'
+import { SiteHeader } from '@/components/SiteHeader'
 import './globals.css'
 
 export const viewport: Viewport = {
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body className="bg-paper min-h-screen">{children}<Analytics /><SpeedInsights /><RegisterSW /></body>
+      <body className="bg-paper min-h-screen"><SiteHeader />{children}<Analytics /><SpeedInsights /><RegisterSW /></body>
     </html>
   )
 }

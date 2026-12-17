@@ -6,6 +6,8 @@ import { getPlaceInfo } from './placeInfo'
 import type { Tx } from './store'
 import { isListed } from './site'
 import { getArea } from './area'
+import { visitStatus, firstSentence } from './visit'
+import { nearestStation } from './transit'
 
 function dataDir(): string {
   return process.env.DATA_DIR ?? join(process.cwd(), 'data')
@@ -34,6 +36,7 @@ export function readLocations(): Location[] {
 const clip = (s: string | undefined, n: number) => (s && s.length > n ? s.slice(0, n) : s ?? '')
 
 export function toCardLocation(loc: Location): Location {
+  const st = nearestStation(loc.lat, loc.lng)
   return {
     ...loc,
     source_url: '',
@@ -42,6 +45,11 @@ export function toCardLocation(loc: Location): Location {
     hashtags: undefined,
     social_embed_url: undefined,
     has_video: !!loc.social_embed_url,
+    visit_status: visitStatus(loc),
+    // 卡片的「曼谷人一句話」：有寫 verdict 用 verdict，沒有就用介紹第一句（在句號處截，不切在句子中間）
+    card_line_zh: loc.verdict?.trim() || firstSentence(loc.description_zh, 'zh'),
+    card_line_en: firstSentence(loc.description_en, 'en'),
+    station: st ? `${st.sys} ${st.name}` : undefined,
     // 卡片只顯示一行介紹、首頁搜尋也只需要前段文字：截短可以讓首頁資料小很多（介紹佔卡片資料六成）
     description_zh: clip(loc.description_zh, 100),
     description_en: clip(loc.description_en, 160),

@@ -16,6 +16,7 @@ import type { NearestStation } from '@/lib/transit'
 import type { Faq } from '@/lib/faq'
 import { useLanguage } from '@/hooks/useLanguage'
 import { SocialEmbed } from '@/components/SocialEmbed'
+import { visitStatus, VISIT_META } from '@/lib/visit'
 import { INSTAGRAM_URL, INSTAGRAM_HANDLE } from '@/lib/site'
 import { CONTACT_URL } from '@/components/SiteFooter'
 import { buildMapsUrl, extractPlaceId } from '@/lib/maps'
@@ -195,7 +196,7 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
       <div className="lg:grid lg:grid-cols-2 lg:gap-10 lg:p-8 lg:items-start">
 
         {/* 照片欄（桌機固定在左側） */}
-        <div className="lg:sticky lg:top-8">
+        <div className="lg:sticky lg:top-20">
           <div
             // touch-pan-y：手指在照片上橫向滑時只換照片，頁面不會跟著上下晃；直向滑仍可捲動頁面
             className="relative w-full h-72 lg:h-[460px] bg-gray-100 lg:rounded-lg overflow-hidden touch-pan-y"
@@ -314,7 +315,21 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
             </div>
           )}
 
+          {/* 到訪三級：拍過／去過／收藏待訪 */}
+          {(() => {
+            const v = visitStatus(location)
+            return (
+              <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded-sm ${v === 'filmed' ? 'bg-ink text-white' : v === 'visited' ? 'bg-brand-soft text-brand' : 'bg-paper text-muted'}`}>
+                {v === 'filmed' && <Icon name="play" size={9} fill="currentColor" strokeWidth={0} />}
+                {v === 'visited' && <Icon name="check" size={11} />}
+                {lang === 'zh' ? VISIT_META[v].zh : VISIT_META[v].en}
+              </span>
+            )
+          })()}
           <h1 className="font-liufen text-[26px] lg:text-[32px] text-ink leading-tight mt-1 mb-1.5">{name}</h1>
+          {location.verdict?.trim() && lang === 'zh' && (
+            <p className="text-[16px] font-bold text-brand mb-2">{location.verdict}</p>
+          )}
 
           {/* 現在有沒有開：放在店名正下方，不用捲到營業時間表才知道 */}
           {hours && (
@@ -356,6 +371,18 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
               </p>
               <p className="text-[15px] text-ink leading-relaxed">{location.curator_note}</p>
             </div>
+          )}
+
+          {/* 適合誰／不適合誰 */}
+          {lang === 'zh' && (location.suitable_for?.trim() || location.not_for?.trim()) && (
+            <dl className="mb-6 grid gap-2 text-[14px] leading-relaxed">
+              {location.suitable_for?.trim() && (
+                <div className="flex gap-2"><dt className="shrink-0 font-bold text-emerald-700">適合</dt><dd className="text-ink/85">{location.suitable_for}</dd></div>
+              )}
+              {location.not_for?.trim() && (
+                <div className="flex gap-2"><dt className="shrink-0 font-bold text-rose-700">不適合</dt><dd className="text-ink/85">{location.not_for}</dd></div>
+              )}
+            </dl>
           )}
 
           {cleanDesc && (

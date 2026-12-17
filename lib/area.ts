@@ -55,10 +55,18 @@ export function extractArea(address: string): string {
   return 'Bangkok'
 }
 
+// 行政區名（Khet）改顯示成大家熟悉的街區名。只收單店的行政區，舊的 /area/<行政區> 網址會轉到新街區頁
+export const AREA_ALIAS: Record<string, string> = {
+  'Pom Prap Sattru Phai': 'Yaowarat',
+  'Phra Nakhon': 'Old City',
+  'Suan Luang': 'On Nut',
+  'Din Daeng': 'Ratchada',
+  'Chidlom': 'Ploenchit',
+}
+
 // 取得地點區域：優先用已存的 area，沒有就從地址即時推導
 export function getArea(loc: Pick<Location, 'area' | 'address'>): string {
-  if (loc.area && loc.area.trim()) return loc.area
-  if (loc.address) return extractArea(loc.address)
-  return 'Bangkok'
+  const raw = loc.area && loc.area.trim() ? loc.area.trim() : loc.address ? extractArea(loc.address) : 'Bangkok'
+  return AREA_ALIAS[raw] ?? raw
 }
 
