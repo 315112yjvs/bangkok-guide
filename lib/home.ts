@@ -41,24 +41,25 @@ function shortDuration(text: string, lang: 'zh' | 'en'): string {
 export function buildHome(all: Location[] = readCardLocations()): HomeData {
   const today = bangkokDate()
   const used = new Set<string>()
-  const take = (items: Location[]) => {
-    const out = items.filter((l) => !used.has(l.id)).slice(0, HOME_LIMIT)
+  const take = (items: Location[], limit = HOME_LIMIT) => {
+    const out = items.filter((l) => !used.has(l.id)).slice(0, limit)
     out.forEach((l) => used.add(l.id))
     return out.map((l) => l.id)
   }
-  const visited = (l: Location) => visitStatus(l) !== 'collected'
-  // 有影片的排前面，再依影片／勾選時間新到舊
+  // 拍過 ＞ 去過 ＞ 收藏待訪，同級再依影片／上架時間新到舊
+  const rank = { filmed: 0, visited: 1, collected: 2 } as const
   const byTrust = (a: Location, b: Location) =>
-    (visitStatus(a) === 'filmed' ? 0 : 1) - (visitStatus(b) === 'filmed' ? 0 : 1) || time(b.featured_at) - time(a.featured_at)
+    rank[visitStatus(a)] - rank[visitStatus(b)] ||
+    time(b.featured_at ?? b.approved_at) - time(a.featured_at ?? a.approved_at)
 
   const weeklyList = all.filter((l) => isWeekly(l, today)).sort((a, b) => time(b.weekly_at) - time(a.weekly_at))
   const filmedAll = all.filter((l) => visitStatus(l) === 'filmed').sort((a, b) => time(b.featured_at) - time(a.featured_at))
 
   const weekly = take(weeklyList)
   const filmed = take(filmedAll)
-  // 私藏、經典只放拍過／去過的店（收藏待訪不上首頁精選）
-  const gems = take(all.filter((l) => resolveTag(l) === 'hidden_gem' && visited(l)).sort(byTrust))
-  const classics = take(all.filter((l) => resolveTag(l) === 'evergreen' && visited(l)).sort(byTrust))
+  // 私藏、經典：整份名單（拍過、去過排前面，收藏待訪在後面且卡片有標示），首頁先顯示 12 個，其餘按「查看全部」展開
+  const gems = take(all.filter((l) => resolveTag(l) === 'hidden_gem').sort(byTrust), Infinity)
+  const classics = take(all.filter((l) => resolveTag(l) === 'evergreen').sort(byTrust), Infinity)
 
   const byId = new Map(all.map((l) => [l.id, l]))
   const routes: HomeRoute[] = TEMPLE_ROUTES.slice(0, 3).map((r) => {

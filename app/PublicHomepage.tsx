@@ -48,6 +48,8 @@ const byNewestFeatured = (items: Location[]) =>
 
 // 篩選/搜尋的網格視圖一次顯示幾筆（其餘按「載入更多」），避免一次渲染上百張卡片
 const GRID_PAGE = 30
+// 首頁在地私藏、經典必訪先顯示幾個，其餘折疊
+const FOLD_LIMIT = 12
 
 type SpecialFilter = 'all' | 'nearby' | 'saved' | 'featured'
 
@@ -251,10 +253,6 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
   const gemItems = pick(home.gems)
   const classicItems = pick(home.classics)
 
-  const seeAllTag = (tag: LocationTag) => {
-    setActiveTag(tag); setSpecialFilter('all'); filterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   // 分區標題：語意化 h2，旁邊可帶小字（更新日期等）
   const sectionHead = (title: string, sub?: string, aside?: React.ReactNode) => (
     <div className="flex items-end justify-between gap-3 px-4 lg:px-6 mb-3">
@@ -284,6 +282,41 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
       ))}
     </DragScroll>
   )
+
+  // 私藏、經典：網格先顯示 FOLD_LIMIT 個，其餘折疊，按「查看全部」在原地展開、「收起」收回
+  const [unfolded, setUnfolded] = useState<Record<string, boolean>>({})
+  const foldSection = (id: string, title: string, sub: string, items: Location[]) => {
+    if (items.length === 0) return null
+    const open = !!unfolded[id]
+    const shown = open ? items : items.slice(0, FOLD_LIMIT)
+    return (
+      <section id={id} className={sectionCls}>
+        {sectionHead(title, sub)}
+        <div className="px-4 lg:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {shown.map((loc, i) => (
+            <Reveal key={loc.id} delay={i < FOLD_LIMIT ? (i % 6) * 50 : 0}>
+              <LocationCard location={loc} lang={lang} saved={savedIds.has(loc.id)} onToggleSave={handleToggleSave} compact />
+            </Reveal>
+          ))}
+        </div>
+        {items.length > FOLD_LIMIT && (
+          <div className="flex justify-center mt-5 px-4">
+            <button
+              onClick={() => {
+                setUnfolded((u) => ({ ...u, [id]: !open }))
+                if (open) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }}
+              aria-expanded={open}
+              className="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink bg-white border border-line rounded-full px-6 py-2.5 hover:border-ink/40 transition-colors"
+            >
+              {open ? (zh ? '收起' : 'Show less') : (zh ? `查看全部 ${items.length} 個` : `See all ${items.length}`)}
+              <Icon name="chevron-down" size={14} className={open ? 'rotate-180' : ''} />
+            </button>
+          </div>
+        )}
+      </section>
+    )
+  }
 
   const moreLink = (href: string, label: string) => (
     <div className="px-4 lg:px-6 mt-3">
@@ -626,25 +659,9 @@ export function PublicHomepage({ locations, home, diary = [] }: Props) {
               </section>
             )}
 
-            {/* 5. 在地私藏、經典必訪：只放拍過／去過的店，各 6 個 */}
-            {gemItems.length > 0 && (
-              <section id="hidden-gems" className={sectionCls}>
-                {sectionHead(zh ? '在地私藏' : 'Hidden gems', zh ? '在地人才知道的地方' : "Locals' best-kept secrets")}
-                {cardRow(gemItems, { cols: 6 })}
-                <div className="px-4 lg:px-6 mt-3">
-                  <button onClick={() => seeAllTag('hidden_gem')} className="text-[13px] font-bold text-brand hover:text-brand-dark hover:underline underline-offset-4">{zh ? '看全部在地私藏' : 'All hidden gems'} →</button>
-                </div>
-              </section>
-            )}
-            {classicItems.length > 0 && (
-              <section id="classics" className={sectionCls}>
-                {sectionHead(zh ? '經典必訪' : 'Must visit', zh ? '經典不敗，值得回訪' : 'Timeless picks, always worth it')}
-                {cardRow(classicItems, { cols: 6 })}
-                <div className="px-4 lg:px-6 mt-3">
-                  <button onClick={() => seeAllTag('evergreen')} className="text-[13px] font-bold text-brand hover:text-brand-dark hover:underline underline-offset-4">{zh ? '看全部經典必訪' : 'All must-visits'} →</button>
-                </div>
-              </section>
-            )}
+            {/* 5. 在地私藏、經典必訪：先列 12 個（拍過、去過排前面），其餘按「查看全部」展開 */}
+            {foldSection('hidden-gems', zh ? '在地私藏' : 'Hidden gems', zh ? '在地人才知道的地方' : "Locals' best-kept secrets", gemItems)}
+            {foldSection('classics', zh ? '經典必訪' : 'Must visit', zh ? '經典不敗，值得回訪' : 'Timeless picks, always worth it', classicItems)}
 
             {/* 曼谷日記：有文章才顯示 */}
             {diary.length > 0 && (
