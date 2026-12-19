@@ -63,6 +63,7 @@ export function openStatusText(s: OpenStatus, lang: 'zh' | 'en'): string {
   const zh = lang === 'zh'
   if (s.open) {
     if (s.always) return zh ? '24 小時營業' : 'Open 24 hours'
+    if (s.closesAt === '00:00' || s.closesAt === '24:00') return zh ? '營業中，開到午夜' : 'Open until midnight'
     return zh ? `營業中，${s.closesAt} 打烊` : `Open until ${s.closesAt}`
   }
   if (!s.opensAt) return zh ? '目前沒有營業' : 'Closed'

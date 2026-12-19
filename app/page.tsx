@@ -11,8 +11,8 @@ import { buildHome } from '@/lib/home'
 
 export const revalidate = 3600
 
-const HOME_TITLE = '曼谷人 BKK LOCAL｜找曼谷人自己會去的店（美食・咖啡廳・私藏景點）'
-const HOME_DESC = '找曼谷人自己會去的店。住在曼谷的台灣人每週更新曼谷人在瘋什麼：本週話題、影片實拍的店、一日路線，美食、咖啡廳與私藏景點。Where Bangkok locals actually go.'
+const HOME_TITLE = '曼谷人 BKK LOCAL｜找曼谷人自己會去的店（美食・咖啡廳・拜拜）'
+const HOME_DESC = '找曼谷人自己會去的店。住在曼谷的台灣人每週更新曼谷人在瘋什麼：本週話題、影片實拍的店、一日路線，美食、咖啡廳與拜拜。Where Bangkok locals actually go.'
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },

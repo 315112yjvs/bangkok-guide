@@ -63,6 +63,9 @@ export function toCardLocation(loc: Location): Location {
     mentions: undefined,
     evidence: undefined,
     approved_at: undefined,
+    // Google 評分、評論數網站上已不顯示，不必送到瀏覽器
+    rating: undefined as unknown as number,
+    reviews: undefined,
   }
 }
 

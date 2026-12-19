@@ -315,9 +315,10 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
             </div>
           )}
 
-          {/* 到訪三級：拍過／去過／收藏待訪 */}
+          {/* 到訪標籤：只標拍過、去過 */}
           {(() => {
             const v = visitStatus(location)
+            if (v === 'collected') return null
             return (
               <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded-sm ${v === 'filmed' ? 'bg-ink text-white' : v === 'visited' ? 'bg-brand-soft text-brand' : 'bg-paper text-muted'}`}>
                 {v === 'filmed' && <Icon name="play" size={9} fill="currentColor" strokeWidth={0} />}

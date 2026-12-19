@@ -163,13 +163,13 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
           sizes={CARD_SIZES}
           onError={handleImgError}
         />}
-        {/* 到訪標籤三級：拍過／去過／收藏待訪 */}
-        <span className={`absolute top-2 left-2 inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${visitClass}`}>
+        {/* 到訪標籤：只標拍過、去過；收藏待訪不顯示 */}
+        {visit !== 'collected' && <span className={`absolute top-2 left-2 inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-sm ${visitClass}`}>
           {visit === 'filmed' && <Icon name="play" size={9} fill="currentColor" strokeWidth={0} />}
           {visit === 'visited' && <Icon name="check" size={10} />}
           {zh ? visitMeta.zh : visitMeta.en}
           {showVideoDate && visit === 'filmed' && location.featured_at && <span className="font-normal opacity-80">· {shortDate(location.featured_at)}</span>}
-        </span>
+        </span>}
         {/* 快閃、展覽：右上角標截止日 */}
         {expiry && (
           <span className="absolute top-2 right-2 text-[10px] font-bold bg-brand text-white px-1.5 py-0.5 rounded-sm">
@@ -179,15 +179,15 @@ export function LocationCard({ location, lang, distanceKm, saved: savedProp = fa
       </div>
 
       <div className="p-2.5 flex flex-col flex-1">
-        <h3 className="text-[14px] font-bold text-ink leading-tight line-clamp-1 mb-1">{name}</h3>
+        <h3 className="text-[14px] font-bold text-ink leading-tight line-clamp-2 mb-1">{name}</h3>
 
         {/* 本週區：為什麼這週紅 */}
         {weekly && location.weekly_reason && (
           <p className="text-[11px] font-bold text-brand leading-snug mb-1">{location.weekly_reason}</p>
         )}
 
-        {/* 曼谷人一句話：整句顯示，不在句子中間截斷 */}
-        {line && <p className="text-[12px] text-ink/75 leading-snug mb-1.5">{line}</p>}
+        {/* 曼谷人一句話：自己寫的整句顯示；拿介紹第一句代替的最多兩行，免得長句把卡片撐高 */}
+        {line && <p className={`text-[12px] text-ink/75 leading-snug mb-1.5 ${zh && location.verdict?.trim() ? '' : 'line-clamp-2'}`}>{line}</p>}
 
         {/* 現在有沒有開 */}
         {location.hours && (

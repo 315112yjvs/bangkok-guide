@@ -23,8 +23,15 @@ export const VISIT_META: Record<VisitStatus, { zh: string; en: string }> = {
 export function firstSentence(text: string | undefined, lang: 'zh' | 'en'): string {
   const s = (text ?? '').replace(/^必點：[^。]*。\s*/, '').trim()
   if (!s) return ''
-  const m = lang === 'zh' ? s.match(/^[^。！？!?]*[。！？!?]/) : s.match(/^.*?[.!?](?=\s|$)/)
-  return (m ? m[0] : s).trim()
+  const re = lang === 'zh' ? /^[^。！？!?]*[。！？!?]/ : /^.*?[.!?](?=\s|$)/
+  const m = s.match(re)
+  const first = (m ? m[0] : s).trim()
+  // 第一句太短（像「泰國首創！」）看不出內容，接上第二句
+  if (m && first.length < (lang === 'zh' ? 10 : 25)) {
+    const m2 = s.slice(m[0].length).trim().match(re)
+    if (m2) return `${first}${lang === 'zh' ? '' : ' '}${m2[0].trim()}`
+  }
+  return first
 }
 
 // 曼谷日期 YYYY-MM-DD
