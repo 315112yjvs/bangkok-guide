@@ -34,6 +34,9 @@ export type ScrapedItem = {
 }
 
 // maxAge: 0 代表一定抓即時版本（例如 IG 個人頁要看到最新貼文），不用 Firecrawl 的快取
+// 402 = Firecrawl 額度用完（每月 10 日重置）
+export const FIRECRAWL_NO_CREDIT = 'Firecrawl 額度用完（402），等每月重置或升級方案'
+
 export async function firecrawlScrape(url: string, opts: { maxAge?: number } = {}): Promise<string> {
   const apiKey = process.env.FIRECRAWL_API_KEY
   if (!apiKey) throw new Error('FIRECRAWL_API_KEY not set')
@@ -47,6 +50,7 @@ export async function firecrawlScrape(url: string, opts: { maxAge?: number } = {
     body: JSON.stringify({ url, formats: ['markdown'], ...(opts.maxAge !== undefined ? { maxAge: opts.maxAge } : {}) }),
   })
 
+  if (res.status === 402) throw new Error(FIRECRAWL_NO_CREDIT)
   if (!res.ok) throw new Error(`Firecrawl error: ${res.status}`)
   const data = await res.json()
   return data.data?.markdown ?? ''
@@ -86,6 +90,7 @@ export async function firecrawlSearch(
     res = await request()
   }
 
+  if (res.status === 402) throw new Error(FIRECRAWL_NO_CREDIT)
   if (!res.ok) throw new Error(`Firecrawl search error: ${res.status}`)
   const data = await res.json()
   // v2 的結果放在 data.web（v1 是直接一個陣列；2026-12 v1 已下架回 410）

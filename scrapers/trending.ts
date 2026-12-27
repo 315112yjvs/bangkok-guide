@@ -1,4 +1,4 @@
-import { firecrawlScrape, firecrawlSearch, sleep, type SearchResult } from './shared'
+import { FIRECRAWL_NO_CREDIT, firecrawlScrape, firecrawlSearch, sleep, type SearchResult } from './shared'
 import { extractTrendingVenues, type TrendingMention } from './extract'
 import { isChain } from './chains'
 import { similarity } from '@/lib/dedup'
@@ -58,6 +58,7 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
   const articles: Doc[] = []
   const social: Doc[] = []
   let failed = 0
+  let lastError = ''
   const total = ARTICLE_QUERIES.length + SOCIAL_QUERIES.length
 
   for (const query of ARTICLE_QUERIES) {
@@ -70,7 +71,11 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
         let text = (r.markdown ?? '').trim()
         // 轉址結果沒有連同全文回來，另外補抓一次
         if (text.length < 400) {
-          try { text = (await firecrawlScrape(r.url)).trim() } catch { continue }
+          try { text = (await firecrawlScrape(r.url)).trim() } catch (err) {
+            // 額度用完就不用再一篇篇試了，整組搜尋當失敗
+            if (err instanceof Error && err.message === FIRECRAWL_NO_CREDIT) throw err
+            continue
+          }
         }
         if (text.length < 400) continue
         seen.add(r.url)
@@ -78,6 +83,7 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
       }
     } catch (err) {
       failed++
+      lastError = err instanceof Error ? err.message : String(err)
       console.error('[trending] article search failed:', query, err)
     }
     await sleep(600)
@@ -95,6 +101,7 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
       }
     } catch (err) {
       failed++
+      lastError = err instanceof Error ? err.message : String(err)
       console.error('[trending] social search failed:', query, err)
     }
     await sleep(600)
@@ -102,7 +109,10 @@ async function collectDocs(): Promise<{ articles: Doc[]; social: Doc[] }> {
 
   console.log(`[trending] collected ${articles.length} articles, ${social.length} social posts（${failed}/${total} 組搜尋失敗）`)
   // 全部搜尋都失敗多半是 Firecrawl 出狀況（額度用完、API 改版），要讓後台顯示錯誤，不要回「新增 0 筆」
-  if (failed === total) throw new Error('Firecrawl 搜尋全部失敗，請看終端機的錯誤訊息')
+  // 額度在跑到一半時用完，前面幾組成功但什麼都沒抓到，也一樣要報錯
+  if (failed === total || (failed > 0 && articles.length + social.length === 0)) {
+    throw new Error(`Firecrawl 搜尋失敗：${lastError || '請看終端機的錯誤訊息'}`)
+  }
   return { articles, social }
 }
 
