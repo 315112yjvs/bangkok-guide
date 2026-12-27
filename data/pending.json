@@ -1,1 +1,45 @@
-[]
+[
+  {
+    "id": "d3cab611-cf37-4dc2-b125-42ae9951fb73",
+    "name_en": "PINK CAFE",
+    "name_zh": "PINK CAFE",
+    "description_zh": "咖啡廳",
+    "description_en": "Cafe",
+    "category": "cafe",
+    "address": "608 Areeya Daily 42 Mu Ban Thanyakan Maiyalap Soi 2, Khwaeng Chorakhe Bua, Khet Lat Phrao, Krung Thep Maha Nakhon 10230",
+    "lat": 13.8474957,
+    "lng": 100.613073,
+    "photos": [
+      "/photos/d3cab611-cf37-4dc2-b125-42ae9951fb73/0.jpg",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIqXQ2oDIiMGTLJIvVXOLC-PFX3fIin0B97Km9mnk4bBhMN2ooCyA4t4cxLsD-7-sCX1U6Zf4i_qKCGVoUAIDPULqg7IB_iqnDjYsVf_3jAJWN-zPDjE46mCqcXXGxdG4RYNkhuSqPSJDWWhsiNjcr1DOm05qyiL1At9ikvUJY2qTYBTtc6akOsrT7QCt5d6yMb0sccE6mL_GOIImGHq1P5TPBr1DhNGfWUN55XOUdXl87QzZzsptNzreOoIhUnga0XcJRqU9TCog3oyNH1Wl-YZJdDZdcye-LfFT0k-PJ9zucs2nn_s8c9ha-Q6Io9u9LTr1BrqraDpRclfhjB_UfcO00l1Imb5tkgO29nkZV520THuNwYsWvGIdLz2fRzUSHJltA0JB5mNrBgb1AYAvmwlpg",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIrar5gEeH4uocTAIUYJEHe63Yk_MkD4uMS_0UCKa-D58mZNOVq4TYLsIRZnKOy2aPoqqhSs_mzdQ65J69_S2WsnLMMeO1IQwYq-EnAIroCeXdLcj1r5h-ufCRU4k1neh66hi-VDyXq3zTxpuGilyBLVOLFwUWYxnRr5I49WchNAJmqJvIrKlGv2pI9gqyFYbpMRteMEaN8KVyvQb1pDUN78sYFKz6dgw7-jBDbfjX8HzTTGsFVncBoPyz9qcd03wbiGuL8bW4WmpQgsNCbfXHCcealLpjsYc5Dmt7rtPeT0x1CnBb7DZ0bSmM2NfWSprgUS1eALO8KZQMx62pGwjxqgaACsLDcyFFxOpOMFG6sXKJA9ChG217CgMWU-gQ6weBKePKh-IqOkynwX9hIA6JAG78ivqKI",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIrCOv0l8xWLTRIr1GicbTLiL77dDjj2SBGdmX7tVV02MeKWgePKVj2_djYz1yqEMPYxhYBrHkpqvAsc7MBxL4y_WNDt7B5DyCVZ-weTbcKrTpkoXGwY0Xh-gtExyZy0BwrsQWh8p9SwlEdpMrXJOADwDmq-sfulO6EeiRSeB4Uz5Dy0YRn-1B7I7LAZqq_lOPXijtVNEqKNH6g-KnDYqQVyOmQwlTzm3BXIEhHc59bG9GWyUbVONghyvo6PE7EwT3jjgR8EI7MazI4y8QlsgSfijVGQzRp5MnLjEPeYrM9EcdrrNJwVNWbyzDBS-PmjNoLPwGh1otDuCTmIyVdLLsDdDXFT3GrkYDRZL3sO3g2F4Xs9Ka87R04ySRnFw_Q5_wzNxYkFYR4FW5vbZpmwIM0ppm0",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIqxpuuGgfBjw1VCLzPzZX77wsdWLeb0q-BlcXQndmT-h1XdB6G2ss9GckA5RBt5ywgfrcyHZL2vi1KI6EwiF903Ffaq4_vUpGmMIiTFOkKLCgV2kKMxWUSBJ6nUASd-6CUc5nXI2Pqnx7OeiU1KDbakbkDtT4otlaFyuMKaMDZhCkwqCMh6r6_o8x0aUumG0eFPQglWspFL63zgQc23ffgOYyVJWM2L4OVRuJAlo_cf1yogKIX0-cW1u7t96YfVz7PXkm-UOM-VHkUYgB19PwrZj9VfV9LvpnIjBIkm5A9FJRKS4JlDyCs7Enq5LeLmzpCg-XyXdQ_Fi6Xo9mYuisxytVrompORXxkUxcMwsT7S-GX1S6M-fMQIvW3Z6lyQfVZbKD6amOfTxghtH_K3evfVB0U",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIqO_WnIgPVEGC8-19dkjF_OkFiGgaN0I3VSJfjJmCDuUYKQgmbzBCFYtEo2LSD1-btXlh7A33IiuqT18g-1q_md8yZusy4TZTJGimcZZKvqxzRbfJbe2jJNmRLgW7vODc1nOENv0r0OT7QR9kBNSTY4jSN5_CVQLPOwTT672D0EAJTgZGftzCRPkbr0hDBfMLpJtvTxqJH9dkWkw7Zx5rjlqT6fjBriTVG5nmL_lGmCL0sKXYyAWQj4Flslvx1KRWwfAeQAKAk02nlIW4annxbAiiNRmt3VpBTkrpKlZdGjYUjYsX7uz8lHyuvm6yer8D--8b68WFwzN0SuroBD0XBL1uitMnIUndLy3GVlMLFaMYhZeeZPn7nL60BZcLjIhRIPQ7NKIh0tDNZUrP9dX0WLDfs"
+    ],
+    "source": "media",
+    "source_url": "https://www.google.com/maps/search/?api=1&query=PINK%20CAFE%20608%20Areeya%20Daily%2042%20Mu%20Ban%20Thanyakan%20Maiyalap%20Soi%202%2C%20Khwaeng%20Chorakhe%20Bua%2C%20Khet%20Lat%20Phrao%2C%20Krung%20Thep%20Maha%20Nakhon%2010230&query_place_id=ChIJVRiDtpmd4jARPJI0wlR5w_0",
+    "rating": 4.9,
+    "price_range": 2,
+    "tag": "hidden_gem",
+    "area": "Lat Phrao",
+    "mentions": 1,
+    "evidence": [
+      {
+        "url": "https://food.trueid.net/detail/v05xEBNGyjzo",
+        "title": "10 คาเฟ่ ร้านกาแฟ จูงมือแฟนเที่ยว ในกรุงเทพ น่านั่งชิล",
+        "quote": "泰國首間Pink Hotel咖啡廳，韓風粉藍色系裝潢。",
+        "facts": "位於Pink Hotel Bangkok四樓，Siam Square Soi 5，Pathumwan，Bangkok。營業時間10:30開始。以粉色及淡藍色為主要裝潢色系。為Pink Hotel在泰國首間分店。"
+      }
+    ],
+    "scraped_at": "2026-12-16T13:37:09.031Z",
+    "photo_refs": [
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIpGTVAXTnj8z6pn2C1LvQpMfKF4Zqkm8mbv9zSG-QvaWwFOuzIOfW6dFHtxRLGaZnNGe88o_0Acy3i-zbhp9NHfFKe_pucKcdKjlSI4GMOzo-SU9ssu0Vrn_SDxJNVjEIyJW4cxE4V2e8nuU9l0RYccRhY-8PlrrUJ5akN_K0pvsv4fQW8vGM3xY0L-Vrqa6N-As2Dy-AJ4J-PfX4DyodXfcnb-YQvZE_eCrqTlxxzjpxOIY7f5UASArAXwRLNs9FDyyaCdRjRHLxKzzg5wyDQXdJ-fopt1z8LCDqdosXItImFmO0RunEcnZuohpIE0eJ9PRW8n7ct3Wy87TtzdFGbDmAOiJJoHkhLdMSr2fb6JJM2YpM69R_Z7nc-37BUfl7tE_3Id494PNFrztuSzCMyvxewRG-o",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIqXQ2oDIiMGTLJIvVXOLC-PFX3fIin0B97Km9mnk4bBhMN2ooCyA4t4cxLsD-7-sCX1U6Zf4i_qKCGVoUAIDPULqg7IB_iqnDjYsVf_3jAJWN-zPDjE46mCqcXXGxdG4RYNkhuSqPSJDWWhsiNjcr1DOm05qyiL1At9ikvUJY2qTYBTtc6akOsrT7QCt5d6yMb0sccE6mL_GOIImGHq1P5TPBr1DhNGfWUN55XOUdXl87QzZzsptNzreOoIhUnga0XcJRqU9TCog3oyNH1Wl-YZJdDZdcye-LfFT0k-PJ9zucs2nn_s8c9ha-Q6Io9u9LTr1BrqraDpRclfhjB_UfcO00l1Imb5tkgO29nkZV520THuNwYsWvGIdLz2fRzUSHJltA0JB5mNrBgb1AYAvmwlpg",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIrar5gEeH4uocTAIUYJEHe63Yk_MkD4uMS_0UCKa-D58mZNOVq4TYLsIRZnKOy2aPoqqhSs_mzdQ65J69_S2WsnLMMeO1IQwYq-EnAIroCeXdLcj1r5h-ufCRU4k1neh66hi-VDyXq3zTxpuGilyBLVOLFwUWYxnRr5I49WchNAJmqJvIrKlGv2pI9gqyFYbpMRteMEaN8KVyvQb1pDUN78sYFKz6dgw7-jBDbfjX8HzTTGsFVncBoPyz9qcd03wbiGuL8bW4WmpQgsNCbfXHCcealLpjsYc5Dmt7rtPeT0x1CnBb7DZ0bSmM2NfWSprgUS1eALO8KZQMx62pGwjxqgaACsLDcyFFxOpOMFG6sXKJA9ChG217CgMWU-gQ6weBKePKh-IqOkynwX9hIA6JAG78ivqKI",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIrCOv0l8xWLTRIr1GicbTLiL77dDjj2SBGdmX7tVV02MeKWgePKVj2_djYz1yqEMPYxhYBrHkpqvAsc7MBxL4y_WNDt7B5DyCVZ-weTbcKrTpkoXGwY0Xh-gtExyZy0BwrsQWh8p9SwlEdpMrXJOADwDmq-sfulO6EeiRSeB4Uz5Dy0YRn-1B7I7LAZqq_lOPXijtVNEqKNH6g-KnDYqQVyOmQwlTzm3BXIEhHc59bG9GWyUbVONghyvo6PE7EwT3jjgR8EI7MazI4y8QlsgSfijVGQzRp5MnLjEPeYrM9EcdrrNJwVNWbyzDBS-PmjNoLPwGh1otDuCTmIyVdLLsDdDXFT3GrkYDRZL3sO3g2F4Xs9Ka87R04ySRnFw_Q5_wzNxYkFYR4FW5vbZpmwIM0ppm0",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIqxpuuGgfBjw1VCLzPzZX77wsdWLeb0q-BlcXQndmT-h1XdB6G2ss9GckA5RBt5ywgfrcyHZL2vi1KI6EwiF903Ffaq4_vUpGmMIiTFOkKLCgV2kKMxWUSBJ6nUASd-6CUc5nXI2Pqnx7OeiU1KDbakbkDtT4otlaFyuMKaMDZhCkwqCMh6r6_o8x0aUumG0eFPQglWspFL63zgQc23ffgOYyVJWM2L4OVRuJAlo_cf1yogKIX0-cW1u7t96YfVz7PXkm-UOM-VHkUYgB19PwrZj9VfV9LvpnIjBIkm5A9FJRKS4JlDyCs7Enq5LeLmzpCg-XyXdQ_Fi6Xo9mYuisxytVrompORXxkUxcMwsT7S-GX1S6M-fMQIvW3Z6lyQfVZbKD6amOfTxghtH_K3evfVB0U",
+      "places/ChIJVRiDtpmd4jARPJI0wlR5w_0/photos/Af18TIqO_WnIgPVEGC8-19dkjF_OkFiGgaN0I3VSJfjJmCDuUYKQgmbzBCFYtEo2LSD1-btXlh7A33IiuqT18g-1q_md8yZusy4TZTJGimcZZKvqxzRbfJbe2jJNmRLgW7vODc1nOENv0r0OT7QR9kBNSTY4jSN5_CVQLPOwTT672D0EAJTgZGftzCRPkbr0hDBfMLpJtvTxqJH9dkWkw7Zx5rjlqT6fjBriTVG5nmL_lGmCL0sKXYyAWQj4Flslvx1KRWwfAeQAKAk02nlIW4annxbAiiNRmt3VpBTkrpKlZdGjYUjYsX7uz8lHyuvm6yer8D--8b68WFwzN0SuroBD0XBL1uitMnIUndLy3GVlMLFaMYhZeeZPn7nL60BZcLjIhRIPQ7NKIh0tDNZUrP9dX0WLDfs"
+    ]
+  }
+]

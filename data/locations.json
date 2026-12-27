@@ -24504,8 +24504,8 @@
     "lat": 13.737031000000002,
     "lng": 100.5425447,
     "photos": [
-      "/photos/792a8bbf-1823-4ded-9e18-1504d292be80/0.jpg",
       "/photos/792a8bbf-1823-4ded-9e18-1504d292be80/1.jpg",
+      "/photos/792a8bbf-1823-4ded-9e18-1504d292be80/0.jpg",
       "/photos/792a8bbf-1823-4ded-9e18-1504d292be80/2.jpg",
       "/photos/792a8bbf-1823-4ded-9e18-1504d292be80/3.jpg"
     ],
@@ -24538,7 +24538,17 @@
     "approved_at": "2026-11-19T12:48:17.699Z",
     "slug": "langsuan-coffee-house",
     "trending_at": "2026-11-19T13:13:17.189Z",
-    "base_tag": "hidden_gem"
+    "base_tag": "hidden_gem",
+    "weekly_pick": true,
+    "weekly_at": "2026-12-27T07:09:33.667Z",
+    "weekly_reason": "",
+    "expiry_date": "",
+    "name_th": "",
+    "address_th": "",
+    "hashtags": [],
+    "verdict": "",
+    "suitable_for": "",
+    "not_for": ""
   },
   {
     "id": "768925f0-ca67-4f73-b40a-8489345f48e3",
@@ -25455,8 +25465,7 @@
     "highlights": [],
     "curator_note": "水燈節期間來參加了廢棄材料工作坊，自己做了一盞綠色蓮花水燈，還在上面畫星星跟圓點。旁邊的數位水燈裝置讓地上的布看起來像在流動，氣氛很特別。從 MRT Wat Mangkon 走過來很近，建議傍晚來，可以順便看河邊夕陽。",
     "social_embed_url": "https://www.instagram.com/p/DgNV9bJTOT_/",
-    "featured": true,
-    "featured_at": "2026-11-26T05:00:00.000Z",
+    "featured": false,
     "evidence": [
       {
         "url": "https://www.instagram.com/p/DgNV9bJTOT_/",
