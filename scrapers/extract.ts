@@ -121,7 +121,8 @@ ${body}`,
     }
     return out
   } catch (err) {
-    console.error('[trending] AI extraction failed:', err)
-    return []
+    // 回傳格式壞掉當成沒抽到；API 本身出錯（額度不足、金鑰錯）往上丟，讓呼叫端判斷是不是全部都失敗
+    if (err instanceof SyntaxError) return []
+    throw err
   }
 }

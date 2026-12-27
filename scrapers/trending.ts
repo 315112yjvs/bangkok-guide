@@ -1,5 +1,6 @@
 import { firecrawlScrape, firecrawlSearch, sleep, type SearchResult } from './shared'
 import { extractTrendingVenues, type TrendingMention } from './extract'
+import { isChain } from './chains'
 import { similarity } from '@/lib/dedup'
 import type { Category, Evidence } from '@/lib/types'
 
@@ -153,6 +154,12 @@ export function countSources(evidence: Evidence[]): number {
   return keys.size
 }
 
+// 被越多來源提到排越前面；同分時不同網域多的優先（避免同一站洗版），再來是新開幕
+const byHeat = (a: TrendingCandidate, b: TrendingCandidate) =>
+  b.mentions - a.mentions ||
+  new Set(b.evidence.map((e) => hostOf(e.url))).size - new Set(a.evidence.map((e) => hostOf(e.url))).size ||
+  Number(b.isNew) - Number(a.isNew)
+
 export function aggregateMentions(mentions: TrendingMention[]): TrendingCandidate[] {
   const groups: { names: string[]; cats: Category[]; isNew: boolean; evidence: Evidence[] }[] = []
   for (const m of mentions) {
@@ -181,12 +188,77 @@ export function aggregateMentions(mentions: TrendingMention[]): TrendingCandidat
       mentions: countSources(g.evidence),
       evidence: g.evidence,
     }))
-    // 被越多來源提到排越前面；同分時不同網域多的優先（避免同一站洗版），再來是新開幕
-    .sort((a, b) =>
-      b.mentions - a.mentions ||
-      new Set(b.evidence.map((e) => hostOf(e.url))).size - new Set(a.evidence.map((e) => hostOf(e.url))).size ||
-      Number(b.isNew) - Number(a.isNew)
-    )
+    .sort(byHeat)
+}
+
+// 熱度驗證：每次跑下來幾乎沒有店會被 2 個以上的來源同時提到（2026-12-14 實測 75 家都是 0），
+// 所以對排名前面的候選店，各用店名再搜一次近一個月的 TikTok / IG / Pantip，把搜到的不同貼文也算進來源。
+const HEAT_VERIFY = 30
+const HEAT_PER_QUERY = 10
+
+// 只算單則貼文，不算帳號首頁、標籤頁、搜尋頁（店家自己的 IG 首頁不是別人在討論）。
+// 同一則貼文常有好幾種網址（/reel8/reel/…、帶 ?__d= 參數），統一成一個，避免重複算
+function canonicalPost(url: string): string | null {
+  let m = url.match(/tiktok\.com\/@([^/?#]+)\/(?:video|photo)\/(\d+)/)
+  if (m) return `https://www.tiktok.com/@${m[1]}/video/${m[2]}`
+  m = url.match(/instagram\.com\/(?:[^/?#]+\/)*(?:p|reel|reels)\/([A-Za-z0-9_-]+)/)
+  if (m) return `https://www.instagram.com/p/${m[1]}/`
+  m = url.match(/pantip\.com\/topic\/(\d+)/)
+  if (m) return `https://pantip.com/topic/${m[1]}`
+  return null
+}
+
+// 貼文要看得出是在講吃喝玩樂的店，不然 "Sorn" 會搜到汽車稅、韓團成員，"Mother Bangkok" 會搜到太后國喪
+const VENUE_CONTEXT = /(?<![a-z])(restaurants?|caf[eé]s?|coffee|bars?|cocktails?|bistro|bakery|brunch|dinner|lunch|menu|michelin|omakase|desserts?|food|foodie|eats?|eating)(?![a-z])|ร้าน|คาเฟ่|กาแฟ|อาหาร|เมนู|อร่อย|ขนม|บาร์|ค็อกเทล|มิชลิน|ของหวาน|ชาบู|หมูกระทะ|ปิ้งย่าง|บุฟเฟ่ต์|餐廳|咖啡|酒吧|美食|甜點/i
+
+// 也要看得出在曼谷：同名的店世界各地都有（"Pink Cafe" 會搜到清奈、菲律賓的店）
+const BANGKOK_CONTEXT = /bangkok|bkk|กรุงเทพ|กทม|曼谷|sukhumvit|สุขุมวิท|thonglor|thong lo|ทองหล่อ|ekkamai|เอกมัย|ari\b|อารีย์|siam|สยาม|silom|สีลม|sathorn|สาทร|chinatown|yaowarat|เยาวราช|ratchada|รัชดา|phrom phong|พร้อมพงษ์|asok|อโศก|chit lom|chidlom|ชิดลม|ploenchit|เพลินจิต|lumpini|ลุมพินี|charoenkrung|charoen krung|เจริญกรุง|bang rak|บางรัก|ladprao|lat phrao|ลาดพร้าว|ratchathewi|ราชเทวี|phaya thai|พญาไท|on nut|อ่อนนุช|bang na|บางนา|nonthaburi|นนทบุรี|samut prakan|สมุทรปราการ|iconsiam|emsphere|emquartier|central world|centralworld|one bangkok|siam paragon|samyan|สามย่าน|ari soi|chatuchak|จตุจักร|riverside|ริมแม่น้ำเจ้าพระยา/i
+
+function nameRegex(name: string): RegExp | null {
+  const parts = name.toLowerCase().split(/[^a-z0-9\u00C0-\u024F\u0E00-\u0E7F\u4E00-\u9FFF]+/).filter(Boolean)
+  if (parts.length === 0) return null
+  const esc = parts.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  // 整個字比對：「Sorn」不會吃到「sssorn_chonnasorn」
+  // 英文店名前後也不能黏著泰文字（「ภูKitchen」不是「Kitchen」）；泰文店名本來就不分詞，只看英數字
+  const edge = /^[a-z0-9]/.test(parts[0]) ? 'a-z0-9\u0E00-\u0E7F' : 'a-z0-9'
+  return new RegExp(`(?<![${edge}])${esc.join('[^a-z0-9\u0E00-\u0E7F]*')}(?![${edge}])`, 'i')
+}
+
+export async function verifyHeat(c: TrendingCandidate): Promise<Evidence[]> {
+  // 太短的店名（例如 "Kin"）一搜會搜到一堆無關貼文，不驗
+  const re = normalize(c.name).length >= 4 ? nameRegex(c.name) : null
+  if (!re) return []
+  const query = `"${c.name}" (site:tiktok.com OR site:instagram.com OR site:pantip.com)`
+  const results = await firecrawlSearch(query, HEAT_PER_QUERY, { tbs: RECENT })
+  const known = new Set(c.evidence.map((e) => canonicalPost(e.url) ?? e.url))
+  const added: Evidence[] = []
+  for (const r of results) {
+    const url = r.url ? canonicalPost(r.url) : null
+    if (!url || known.has(url)) continue
+    // 帳號名稱（@xxx）不算提到店名，只看貼文內容
+    const text = `${r.title ?? ''} ${r.description ?? ''}`.replace(/\(?@[\w.]+\)?/g, ' ')
+    if (!re.test(text) || !VENUE_CONTEXT.test(text) || !BANGKOK_CONTEXT.test(text)) continue
+    known.add(url)
+    added.push({ url, title: (r.title ?? '').slice(0, 120), quote: `（社群貼文）${(r.description ?? '').slice(0, 160)}` })
+  }
+  return added
+}
+
+async function addHeat(candidates: TrendingCandidate[]): Promise<void> {
+  const top = candidates.slice(0, HEAT_VERIFY)
+  let failed = 0
+  await mapLimit(top, 3, async (c) => {
+    try {
+      const extra = await verifyHeat(c)
+      if (extra.length === 0) return
+      c.evidence.push(...extra)
+      c.mentions = countSources(c.evidence)
+    } catch (err) {
+      failed++
+      console.error('[trending] heat search failed:', c.name, err)
+    }
+  })
+  console.log(`[trending] 熱度驗證 ${top.length} 家（${failed} 家搜尋失敗）`)
 }
 
 export async function findTrendingCandidates(): Promise<TrendingCandidate[]> {
@@ -194,11 +266,41 @@ export async function findTrendingCandidates(): Promise<TrendingCandidate[]> {
 
   // 文章一篇一次（全文較長）；社群摘要分批
   const batches: Doc[][] = [...articles.map((a) => [a]), ...chunkDocs(social)]
-  const results = await mapLimit(batches, 4, (batch) => extractTrendingVenues(batch))
+  let aiFailed = 0
+  let aiError = ''
+  const results = await mapLimit(batches, 4, async (batch) => {
+    try {
+      return await extractTrendingVenues(batch)
+    } catch (err) {
+      aiFailed++
+      aiError = err instanceof Error ? err.message : String(err)
+      console.error('[trending] AI extraction failed:', err)
+      return []
+    }
+  })
+  // 全部抽取都失敗多半是 Anthropic 額度用完或金鑰失效，要讓後台顯示錯誤，不要回「新增 0 筆」
+  if (batches.length > 0 && aiFailed === batches.length) {
+    const reason = /credit balance/i.test(aiError) ? 'Anthropic API 額度不足' : aiError.slice(0, 200)
+    throw new Error(`AI 抽取店名全部失敗：${reason}`)
+  }
   const mentions = results.flat()
-  console.log(`[trending] AI extracted ${mentions.length} mentions`)
+  console.log(`[trending] AI extracted ${mentions.length} mentions（${aiFailed}/${batches.length} 批失敗）`)
 
-  const candidates = aggregateMentions(mentions)
+  const candidates = await rankCandidates(mentions)
   console.log(`[trending] ${candidates.length} distinct venues, ${candidates.filter((c) => c.mentions >= 2).length} mentioned 2+ times`)
+  return candidates
+}
+
+// 合併同店 → 拿掉連鎖品牌 → 熱度驗證 → 依熱度排序
+export async function rankCandidates(mentions: TrendingMention[]): Promise<TrendingCandidate[]> {
+  const all = aggregateMentions(mentions)
+  // 連鎖品牌開分店不算新店，用店名搜熱度也只會搜到整個品牌，直接略過
+  const chains = all.filter((c) => isChain(c.name))
+  if (chains.length > 0) console.log(`[trending] 略過連鎖品牌 ${chains.length} 家：${chains.map((c) => c.name).join('、')}`)
+  const candidates = all.filter((c) => !isChain(c.name))
+  // 先驗新開幕的店（最可能被收），再驗其他被提到的店
+  candidates.sort((a, b) => Number(b.isNew) - Number(a.isNew) || byHeat(a, b))
+  await addHeat(candidates)
+  candidates.sort(byHeat)
   return candidates
 }
