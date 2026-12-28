@@ -15,12 +15,23 @@ const nextConfig = {
     // Vercel 依螢幕大小縮圖並轉成 AVIF/WebP。照片網址內容不會變（新上傳的檔名都不同），快取一個月
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 2678400,
+    // 縮圖會計費，2026-12-28 曾被機器人狂刷。只開放站上真的用到的圖片、尺寸與品質，
+    // 避免別人拿我們的額度處理外站圖片，或用各種寬度組合逼出大量新縮圖。
+    // 新增圖片來源（新的 public 資料夾、外站網域）時要加進這裡，不然圖片會 400
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [64, 128, 256, 384],
+    qualities: [75],
+    localPatterns: [
+      { pathname: '/photos/**' },
+      { pathname: '/diary/**' },
+      { pathname: '/api/photo' },
+      { pathname: '/hero-bangkok.jpg', search: '' },
+      { pathname: '/logo-circle.png', search: '' },
+    ],
+    // 只有兩張預設後備圖來自 Unsplash（lib/photo.ts、AdminPanel.tsx）
     remotePatterns: [
-      { protocol: 'https', hostname: 'images.unsplash.com' },
-      { protocol: 'https', hostname: 'maps.googleapis.com' },
-      { protocol: 'https', hostname: 'places.googleapis.com' },
-      { protocol: 'https', hostname: '*.googleusercontent.com' },
-      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
+      { protocol: 'https', hostname: 'images.unsplash.com', pathname: '/photo-1552911180-2a7279af1b85' },
+      { protocol: 'https', hostname: 'images.unsplash.com', pathname: '/photo-1508009603885-50cf7c579365' },
     ],
   },
 }
