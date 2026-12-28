@@ -702,25 +702,37 @@ export function PublicHomepage({ initialLocations, home, counts, areaNames, diar
 
             {/* 6. 關於＋聯絡我們（頁尾上方） */}
             <section id="about" className={`${sectionCls} px-4 lg:px-6 pb-6`}>
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid gap-9 lg:grid-cols-2 lg:gap-16">
                 <div>
-                  <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-3">{zh ? '關於曼谷人' : 'About BKK LOCAL'}</h2>
-                  <ul className="space-y-1.5 text-[14px] text-ink/85 leading-relaxed">
-                    <li>{zh ? '我是住在曼谷的台灣人。' : "I'm a Taiwanese living in Bangkok."}</li>
-                    <li>{zh ? '影片不出鏡，用中文旁白帶你看店。' : 'I narrate my videos in Mandarin and stay off camera.'}</li>
-                    <li>{zh ? '每週更新曼谷人正在去的地方。' : 'New places every week.'}</li>
-                  </ul>
-                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 mt-4 text-[13px] font-bold text-brand hover:underline underline-offset-4">
-                    <Icon name="instagram" size={15} /> @{INSTAGRAM_HANDLE}
+                  <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-1.5 lg:mb-3">{zh ? '關於曼谷人' : 'About BKK LOCAL'}</h2>
+                  <p className="text-[14px] lg:text-[15px] text-ink/85 leading-[1.85]">
+                    {zh ? '我是住在曼谷的台灣人。' : "I'm a Taiwanese living in Bangkok. "}
+                    <br className="lg:hidden" />
+                    {zh ? '影片不出鏡，用中文旁白帶你看店。' : 'I narrate my videos in Mandarin and stay off camera.'}
+                    <br />
+                    {zh ? '每週更新曼谷人正在去的地方。' : 'New places every week.'}
+                  </p>
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-2 mt-5 min-h-[44px] text-[14px] font-bold text-white bg-ink hover:bg-ink/85 rounded-full px-5 transition-colors">
+                    <Icon name="instagram" size={16} /> {zh ? '追蹤' : 'Follow'} @{INSTAGRAM_HANDLE}
                   </a>
                 </div>
-                <div className="rounded-lg border border-brand/30 bg-brand-soft p-5">
-                  <p className="text-[18px] font-bold text-ink">{zh ? '聯絡我們' : 'Contact'}</p>
-                  <p className="text-[13px] text-ink/75 mt-1.5 leading-relaxed">
-                    {zh ? '有任何問題或想法，歡迎來信或 IG 私訊。' : 'Questions or ideas? Email us or send a DM.'}
+                <div>
+                  <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-1.5 lg:mb-3">{zh ? '聯絡我們' : 'Contact'}</h2>
+                  <p className="text-[14px] lg:text-[15px] text-ink/85 leading-[1.85]">
+                    {zh ? '有任何問題或想法，都歡迎找我們。' : 'Questions or ideas? Get in touch.'}
                   </p>
-                  <a href={`mailto:${COLLAB_EMAIL}`} className="block mt-3 text-[15px] font-bold text-brand break-all hover:underline underline-offset-4">{COLLAB_EMAIL}</a>
-                  <a href={CONTACT_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-1 mt-1.5 text-[13px] text-brand hover:underline underline-offset-4"><Icon name="instagram" size={13} /> {zh ? 'IG 私訊' : 'Send a DM'}</a>
+                  <div className="mt-3 border-t border-line">
+                    {[
+                      { label: 'Email', value: COLLAB_EMAIL, href: `mailto:${COLLAB_EMAIL}`, external: false },
+                      { label: zh ? 'IG 私訊' : 'Instagram DM', value: `@${INSTAGRAM_HANDLE}`, href: CONTACT_URL, external: true },
+                    ].map((c) => (
+                      <a key={c.href} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})} className="group flex items-center gap-3 min-h-[52px] py-2 border-b border-line">
+                        <span className="w-[88px] shrink-0 text-[13px] text-muted">{c.label}</span>
+                        <span className="min-w-0 flex-1 text-[15px] font-bold text-ink break-all group-hover:text-brand transition-colors">{c.value}</span>
+                        <span aria-hidden className="text-brand transition-transform group-hover:translate-x-0.5">→</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>
