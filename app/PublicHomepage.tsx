@@ -706,11 +706,11 @@ export function PublicHomepage({ initialLocations, home, counts, areaNames, diar
                 <div>
                   <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-1.5 lg:mb-3">{zh ? '關於曼谷人' : 'About BKK LOCAL'}</h2>
                   <p className="text-[14px] lg:text-[15px] text-ink/85 leading-[1.85]">
-                    {zh ? '我是住在曼谷的台灣人。' : "I'm a Taiwanese living in Bangkok."}
+                    {zh ? '朋友來曼谷，總會問我要吃什麼、去哪裡。' : 'Friends visiting Bangkok always ask me what to eat and where to go.'}
                     <br />
-                    {zh ? '把在地人會去的餐廳、咖啡廳和景點，整理在這裡。' : 'This is where I collect the restaurants, cafes and spots locals go to.'}
+                    {zh ? '後來乾脆把口袋名單整理成這個網站。' : 'So I turned my go-to list into this site.'}
                     <br />
-                    {zh ? '每週更新，下次來曼谷就有地方去。' : 'Updated every week, ready for your next trip.'}
+                    {zh ? '你也可以當作有個朋友住在曼谷。' : 'Think of it as having a friend who lives in Bangkok.'}
                   </p>
                 </div>
                 <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-2 mt-5 lg:mt-0 min-h-[44px] text-[14px] font-bold text-white bg-ink hover:bg-ink/85 rounded-full px-5 transition-colors">
