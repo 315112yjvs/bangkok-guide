@@ -3,10 +3,10 @@ import { useState, useMemo, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useLanguage } from '@/hooks/useLanguage'
 import { strings } from '@/lib/i18n'
-import { SiteFooter, CONTACT_URL } from '@/components/SiteFooter'
+import { SiteFooter } from '@/components/SiteFooter'
 import { CategoryTabs, type HomeTab } from '@/components/CategoryTabs'
 import { RouteList } from '@/components/RouteList'
-import { isHiddenCategory, INSTAGRAM_URL, INSTAGRAM_HANDLE, COLLAB_EMAIL } from '@/lib/site'
+import { isHiddenCategory, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '@/lib/site'
 import { ShareListBar } from '@/components/ShareListBar'
 import { TAG_ICON } from '@/components/icons/TagIcons'
 import { LANDMARKS, type Landmark } from '@/lib/landmarks'
@@ -700,40 +700,22 @@ export function PublicHomepage({ initialLocations, home, counts, areaNames, diar
               </div>
             )}
 
-            {/* 6. 關於＋聯絡我們（頁尾上方） */}
-            <section id="about" className={`${sectionCls} px-4 lg:px-6 pb-6`}>
-              <div className="grid gap-9 lg:grid-cols-2 lg:gap-16">
+            {/* 6. 關於（聯絡方式在頁尾與 /contact） */}
+            <section id="about" className={`${sectionCls} px-4 lg:px-6 pb-8`}>
+              <div className="lg:flex lg:items-end lg:justify-between lg:gap-12">
                 <div>
                   <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-1.5 lg:mb-3">{zh ? '關於曼谷人' : 'About BKK LOCAL'}</h2>
                   <p className="text-[14px] lg:text-[15px] text-ink/85 leading-[1.85]">
-                    {zh ? '我是住在曼谷的台灣人。' : "I'm a Taiwanese living in Bangkok. "}
-                    <br className="lg:hidden" />
-                    {zh ? '影片不出鏡，用中文旁白帶你看店。' : 'I narrate my videos in Mandarin and stay off camera.'}
+                    {zh ? '我是住在曼谷的台灣人。' : "I'm a Taiwanese living in Bangkok."}
                     <br />
-                    {zh ? '每週更新曼谷人正在去的地方。' : 'New places every week.'}
+                    {zh ? '把在地人會去的餐廳、咖啡廳和景點，整理在這裡。' : 'This is where I collect the restaurants, cafes and spots locals go to.'}
+                    <br />
+                    {zh ? '每週更新，下次來曼谷就有地方去。' : 'Updated every week, ready for your next trip.'}
                   </p>
-                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-2 mt-5 min-h-[44px] text-[14px] font-bold text-white bg-ink hover:bg-ink/85 rounded-full px-5 transition-colors">
-                    <Icon name="instagram" size={16} /> {zh ? '追蹤' : 'Follow'} @{INSTAGRAM_HANDLE}
-                  </a>
                 </div>
-                <div>
-                  <h2 className="font-liufen text-[21px] lg:text-[26px] text-ink leading-tight mb-1.5 lg:mb-3">{zh ? '聯絡我們' : 'Contact'}</h2>
-                  <p className="text-[14px] lg:text-[15px] text-ink/85 leading-[1.85]">
-                    {zh ? '有任何問題或想法，都歡迎找我們。' : 'Questions or ideas? Get in touch.'}
-                  </p>
-                  <div className="mt-3 border-t border-line">
-                    {[
-                      { label: 'Email', value: COLLAB_EMAIL, href: `mailto:${COLLAB_EMAIL}`, external: false },
-                      { label: zh ? 'IG 私訊' : 'Instagram DM', value: `@${INSTAGRAM_HANDLE}`, href: CONTACT_URL, external: true },
-                    ].map((c) => (
-                      <a key={c.href} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener' } : {})} className="group flex items-center gap-3 min-h-[52px] py-2 border-b border-line">
-                        <span className="w-[88px] shrink-0 text-[13px] text-muted">{c.label}</span>
-                        <span className="min-w-0 flex-1 text-[15px] font-bold text-ink break-all group-hover:text-brand transition-colors">{c.value}</span>
-                        <span aria-hidden className="text-brand transition-transform group-hover:translate-x-0.5">→</span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-2 mt-5 lg:mt-0 min-h-[44px] text-[14px] font-bold text-white bg-ink hover:bg-ink/85 rounded-full px-5 transition-colors">
+                  <Icon name="instagram" size={16} /> {zh ? '追蹤' : 'Follow'} @{INSTAGRAM_HANDLE}
+                </a>
               </div>
             </section>
           </div>
