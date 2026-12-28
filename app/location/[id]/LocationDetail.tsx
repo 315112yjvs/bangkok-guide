@@ -1,4 +1,5 @@
 'use client'
+import type { HighlightGroups } from '@/lib/highlights'
 import { CARD_SIZES } from '@/components/LocationCard'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { markPhotoPageReady } from '@/lib/viewTransition'
@@ -52,6 +53,7 @@ type Nearby = { location: Location; km: number }
 
 type Props = {
   location: Location
+  highlights: HighlightGroups
   nearby?: Nearby[]
   hours?: OpeningHours | null
   station?: NearestStation | null
@@ -91,7 +93,7 @@ function embedMapSrc(location: Location, lang: 'zh' | 'en') {
   return `https://www.google.com/maps/embed/v1/place?key=${key}&q=${encodeURIComponent(q)}&zoom=16&language=${lang === 'zh' ? 'zh-TW' : 'en'}`
 }
 
-export function LocationDetail({ location, nearby = [], hours = null, station = null, faq = [] }: Props) {
+export function LocationDetail({ location, highlights, nearby = [], hours = null, station = null, faq = [] }: Props) {
   const router = useRouter()
   const { lang } = useLanguage()
   const [activePhoto, setActivePhotoRaw] = useState(0)
@@ -394,16 +396,16 @@ export function LocationDetail({ location, nearby = [], hours = null, station = 
 
           {location.temple && <TempleGuide temple={location.temple} lang={lang} sectionTitle={sectionTitle} />}
 
-          {(location.highlights?.length ?? 0) > 0 && (
-            <div className="mb-6">
-              <h2 className={sectionTitle}>{lang === 'zh' ? '必點' : 'Must Try'}</h2>
+          {([['dishes', '必點', 'Must Try'], ['features', '特色', 'Highlights']] as const).map(([k, zhTitle, enTitle]) => highlights[k].length > 0 && (
+            <div key={k} className="mb-6">
+              <h2 className={sectionTitle}>{lang === 'zh' ? zhTitle : enTitle}</h2>
               <div className="flex flex-wrap gap-2">
-                {location.highlights!.map((h) => (
-                  <span key={h} className="text-[12px] text-ink border border-line px-2.5 py-1 rounded-sm">{h}</span>
+                {highlights[k].map((h) => (
+                  <span key={h.en} className="text-[12px] text-ink border border-line px-2.5 py-1 rounded-sm">{lang === 'zh' ? h.zh : h.en}</span>
                 ))}
               </div>
             </div>
-          )}
+          ))}
 
           {/* 營業時間（來源 Google，30 天更新一次） */}
           {hours && (

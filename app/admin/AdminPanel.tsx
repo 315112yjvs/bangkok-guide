@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import { photoUrl } from '@/lib/photo'
 import type { Location, PendingLocation, Category, Source, LocationTag, TempleInfo } from '@/lib/types'
@@ -506,7 +506,7 @@ function PendingCard({
 const uploadedPreview = new Map<string, string>()
 
 // 影片封面：只用在首頁「曼谷人帶你去」和 /ig 頁，其他地方顯示上面的店家照片。選了檔案就直接存
-function VideoCoverField({ item, onUpdate }: { item: Location; onUpdate: (id: string, updates: Partial<Location>) => void | Promise<void> }) {
+function VideoCoverField({ item, onUpdate }: { item: Location; onUpdate: (id: string, updates: Partial<Location>) => void | Promise<unknown> }) {
   const [cover, setCover] = useState(item.video_cover ?? '')
   const [busy, setBusy] = useState(false)
   async function upload(files: FileList | null) {
@@ -672,10 +672,10 @@ function PhotoManager({ photos, onChange, locationId }: { photos: string[]; onCh
 function ApprovedCard({ item, onRemove, onUpdate }: {
   item: Location
   onRemove: (id: string) => void
-  onUpdate: (id: string, updates: Partial<Location>) => void
+  onUpdate: (id: string, updates: Partial<Location>) => Promise<boolean>
 }) {
   const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({
+  const formFrom = () => ({
     name_zh: item.name_zh,
     name_en: item.name_en,
     name_th: item.name_th ?? '',
@@ -700,10 +700,21 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
     weekly_reason: item.weekly_reason ?? '',
     expiry_date: item.expiry_date ?? '',
   })
+  const [form, setForm] = useState(formFrom)
+  // 打開編輯當下的內容。儲存時只送有改過的欄位，不然會用舊值蓋掉別處剛存的（本週理由就是這樣被清空的）
+  const [formBase, setFormBase] = useState(form)
+  function toggleEdit() {
+    if (!editing) { const f = formFrom(); setForm(f); setFormBase(f) }
+    setEditing(!editing)
+  }
   const [saving, setSaving] = useState(false)
   // 本週入選理由、截止日：勾了本週就在卡片上直接填，不用打開編輯
   const [reason, setReason] = useState(item.weekly_reason ?? '')
   const [expiry, setExpiry] = useState(item.expiry_date ?? '')
+  useEffect(() => { setReason(item.weekly_reason ?? '') }, [item.weekly_reason])
+  useEffect(() => { setExpiry(item.expiry_date ?? '') }, [item.expiry_date])
+  const reasonDirty = reason.trim() !== (item.weekly_reason ?? '')
+  const saveReason = () => { if (reasonDirty) onUpdate(item.id, { weekly_reason: reason.trim() }) }
   const visit = visitStatus(item)
 
   const raw = form.photos[0] ?? ''
@@ -730,9 +741,12 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
       weekly_reason: form.weekly_reason.trim(),
       expiry_date: form.expiry_date,
     }
-    await onUpdate(item.id, updates)
+    const changed = Object.fromEntries(Object.entries(updates).filter(([k]) =>
+      JSON.stringify(form[k as keyof typeof form]) !== JSON.stringify(formBase[k as keyof typeof form])
+    )) as Partial<Location>
+    const ok = Object.keys(changed).length === 0 || await onUpdate(item.id, changed)
     setSaving(false)
-    setEditing(false)
+    if (ok) setEditing(false)
   }
 
   const inp = 'w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:border-indigo-400'
@@ -790,7 +804,7 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
               {item.featured ? '★ 帶你去' : '☆ 帶你去'}
             </button>
             <button
-              onClick={() => setEditing(!editing)}
+              onClick={toggleEdit}
               className="text-xs font-bold px-2 py-1.5 rounded-lg bg-slate-50 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
             >
               ✏️
@@ -812,8 +826,17 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
             placeholder="為什麼這週紅（必填，例：聖誕限定、剛開幕、社群洗版中）"
             value={reason}
             onChange={e => setReason(e.target.value)}
-            onBlur={() => { if (reason.trim() !== (item.weekly_reason ?? '')) onUpdate(item.id, { weekly_reason: reason.trim() }) }}
+            onBlur={saveReason}
+            // 選字中的 Enter 是確認注音，不能當成儲存
+            onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur() }}
           />
+          <button
+            onClick={saveReason}
+            disabled={!reasonDirty}
+            className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-rose-600 text-white disabled:bg-gray-200 disabled:text-gray-400"
+          >
+            儲存理由
+          </button>
           <label className="flex items-center gap-1 text-[10px] text-gray-500">
             截止日
             <input
@@ -823,7 +846,10 @@ function ApprovedCard({ item, onRemove, onUpdate }: {
               onChange={e => { setExpiry(e.target.value); onUpdate(item.id, { expiry_date: e.target.value }) }}
             />
           </label>
-          {!item.weekly_reason?.trim() && <span className="text-[10px] font-bold text-rose-600">還沒寫理由，不會上首頁</span>}
+          {!item.weekly_reason?.trim() && !reasonDirty && <span className="text-[10px] font-bold text-rose-600">還沒寫理由，不會上首頁</span>}
+          {reasonDirty
+            ? <span className="text-[10px] font-bold text-amber-600">還沒儲存</span>
+            : isWeekly(item) && <span className="text-[10px] font-bold text-emerald-600">✓ 已儲存，上傳後會上首頁</span>}
           {isExpired(item) && <span className="text-[10px] font-bold text-rose-600">已過截止日，已自動下架</span>}
         </div>
       )}
@@ -895,7 +921,7 @@ const lines = (s: string) => s.split('\n').map(x => x.trim()).filter(Boolean)
 
 function TempleCard({ item, onUpdate, onRemove }: {
   item: Location
-  onUpdate: (id: string, updates: Partial<Location>) => Promise<void>
+  onUpdate: (id: string, updates: Partial<Location>) => Promise<unknown> | void
   onRemove: (id: string) => Promise<void>
 }) {
   const t = item.temple ?? { deity_zh: '', wishes_zh: [], steps_zh: [], offerings_zh: [] }
@@ -1213,7 +1239,7 @@ function RouteEditor({ temples, places }: { temples: Location[]; places: Locatio
 function TemplePanel({ temples, places, onUpdate, onRemove, onAdded }: {
   temples: Location[]
   places: Location[]   // 全部已上架地點，一日路線挑站用
-  onUpdate: (id: string, updates: Partial<Location>) => Promise<void>
+  onUpdate: (id: string, updates: Partial<Location>) => Promise<unknown> | void
   onRemove: (id: string) => Promise<void>
   onAdded: () => void
 }) {
@@ -1781,10 +1807,25 @@ export function AdminPanel() {
     }
   }
 
-  async function handleUpdate(id: string, updates: Partial<Location>) {
-    await fetch('/api/locations', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
-    setHasUnsaved(true)
-    loadData()
+  // 存檔一筆接一筆送：每次都是「讀整份、改一筆、寫回去」，同時送兩筆後面的會蓋掉前面的
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve())
+  function handleUpdate(id: string, updates: Partial<Location>): Promise<boolean> {
+    setApproved(prev => prev.map(l => l.id === id ? { ...l, ...updates } : l))
+    const job = saveQueue.current.then(async () => {
+      try {
+        const res = await fetch('/api/locations', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...updates }) })
+        if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `HTTP ${res.status}`)
+        setHasUnsaved(true)
+        return true
+      } catch (e) {
+        setDeployStatus(`儲存失敗，請再試一次：${(e instanceof Error ? e.message : String(e)).slice(0, 60)}`)
+        return false
+      }
+    })
+    saveQueue.current = job
+    // 後面還有排隊的就先不重抓，免得畫面閃回舊值
+    job.then(() => { if (saveQueue.current === job) loadData() })
+    return job
   }
 
   async function runScraper(mode: 'trending' | 'stock' = 'trending') {
@@ -1870,6 +1911,7 @@ export function AdminPanel() {
     setDeploying(true)
     setDeployStatus('上傳中...')
     try {
+      await saveQueue.current // 剛打完就按上傳時，先等那一筆存好
       const res = await fetch('/api/deploy', { method: 'POST' })
       const data = await res.json()
       if (data.ok) {

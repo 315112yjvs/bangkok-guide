@@ -6,6 +6,7 @@ import { getOpeningHours } from '@/lib/placeInfo'
 import { nearestStation } from '@/lib/transit'
 import type { Location } from '@/lib/types'
 import { LocationDetail } from './LocationDetail'
+import { groupHighlights } from '@/lib/highlights'
 import { isListed } from '@/lib/site'
 import { safeJsonLd } from '@/lib/jsonLd'
 import { CATEGORY_META } from '@/lib/collections'
@@ -170,6 +171,7 @@ export default async function LocationPage({ params }: { params: Promise<{ id: s
       <LocationDetail
         location={location}
         nearby={nearbyOf(location, locations.filter(isListed))}
+        highlights={groupHighlights(location.highlights)}
         hours={hours}
         station={station}
         faq={faq.length >= 2 ? faq : []}
